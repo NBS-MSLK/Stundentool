@@ -18,7 +18,7 @@ function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function WeekCalendar({ bookings }: { bookings: Booking[] }) {
+export default function WeekCalendar({ bookings, machineColors = {} }: { bookings: Booking[]; machineColors?: Record<string, string> }) {
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 7);
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -48,7 +48,7 @@ export default function WeekCalendar({ bookings }: { bookings: Booking[] }) {
           <div className="week-day-head"><strong>{DAY_NAMES[i]}</strong><span>{day.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}.</span></div>
           <div className="week-day-slots">
             {dayBookings.length === 0 && <span className="week-free">frei</span>}
-            {dayBookings.map(b => <div key={b.id} className="week-slot">
+            {dayBookings.map(b => <div key={b.id} className="week-slot" style={{ '--machine-color': machineColors[b.suggestionId] || '#6b7280' } as React.CSSProperties}>
               <span className="week-slot-time">{formatTime(b.startTime)}–{formatTime(b.endTime)}</span>
               <span className="week-slot-machine">{b.machineTitle}</span>
               <span className="week-slot-user">{b.userName}</span>

@@ -11,6 +11,19 @@ function formatRange(startTime: string, endTime: string) {
   return `${fmt(start)} – ${fmt(end)}`;
 }
 
+const MACHINE_COLORS: Record<string, string> = {
+  '3D-Drucker': '#2a9d8f',
+  'Resin 3D-Drucker': '#7b5ea7',
+  'Große CNC-Maschine': '#e07a2f',
+  'Kleine CNC-Maschine': '#3a86ff',
+  'Handgeführte CNC': '#e93270',
+  'Lasercutter': '#d64550',
+  'UV-Drucker': '#38a169',
+};
+function machineColor(categoryName: string | null) {
+  return (categoryName && MACHINE_COLORS[categoryName]) || '#6b7280';
+}
+
 export default function BorrowSection({ user }: { user: { id: string; name: string; role: string } }) {
   const [machines, setMachines] = useState<Machine[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -75,11 +88,13 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
 
   const myBookings = bookings.filter(b => b.userId === user.id);
 
-  function machineImage(machine: Machine, size: string) {
+  function machineImage(machine: Machine, variant: 'full' | 'small') {
     if (machine.imageUrl && !failedImages[machine.id]) {
-      return <img src={machine.imageUrl} alt={machine.title} className="borrow-thumb" style={{ width: size, height: size }} loading="lazy" onError={() => setFailedImages(prev => ({ ...prev, [machine.id]: true }))} />;
+      if (variant === 'full') return <img src={machine.imageUrl} alt={machine.title} className="borrow-thumb borrow-thumb-full" loading="lazy" onError={() => setFailedImages(prev => ({ ...prev, [machine.id]: true }))} />;
+      return <img src={machine.imageUrl} alt={machine.title} className="borrow-thumb" style={{ width: '48px', height: '48px' }} loading="lazy" onError={() => setFailedImages(prev => ({ ...prev, [machine.id]: true }))} />;
     }
-    return <span className="borrow-thumb borrow-thumb-fallback" style={{ width: size, height: size }}>⚙</span>;
+    if (variant === 'full') return <span className="borrow-thumb borrow-thumb-fallback borrow-thumb-full">⚙</span>;
+    return <span className="borrow-thumb borrow-thumb-fallback" style={{ width: '48px', height: '48px' }}>⚙</span>;
   }
 
   return <section className="maker-borrow">
@@ -99,10 +114,11 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               role="radio"
               aria-checked={form.suggestionId === machine.id}
               className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}`}
+              style={{ '--machine-color': machineColor(machine.categoryName) } as React.CSSProperties}
               onClick={() => setForm(f => ({ ...f, suggestionId: machine.id }))}
             >
-              {machineImage(machine, '72px')}
-              <span className="borrow-machine-name">{machine.title}</span>
+              {machineImage(machine, 'full')}
+              <span className="borrow-machine-name"><span className="machine-dot" aria-hidden="true" />{machine.title}</span>
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
             </button>)}
           </div>
@@ -127,7 +143,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
     </div>
 
     <div className="glass-card">
-      <WeekCalendar bookings={bookings} />
+      <WeekCalendar bookings={bookings} machineColors={Object.fromEntries(machines.map(m => [m.id, machineColor(m.categoryName)]))} />
     </div>
 
     <div className="glass-card">
@@ -148,10 +164,10 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
       {loading ? <p className="borrow-hint">Lade …</p> : <div className="borrow-list">
         {machines.map(machine => {
           const machineBookings = bookings.filter(b => b.suggestionId === machine.id);
-          return <div key={machine.id} className="borrow-item">
+          return <div key={machine.id} className="borrow-item" style={{ '--machine-color': machineColor(machine.categoryName) } as React.CSSProperties}>
             <div className="borrow-item-main borrow-machine-line">
-              {machineImage(machine, '48px')}
-              <div><strong>{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
+              {machineImage(machine, 'small')}
+              <div><strong><span className="machine-dot" aria-hidden="true" />{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
             </div>
             {machineBookings.length ? <div className="borrow-booked">{machineBookings.map(b => <span key={b.id}>{b.userName}: {formatRange(b.startTime, b.endTime)}</span>)}</div> : <span className="borrow-free">Frei</span>}
           </div>;
