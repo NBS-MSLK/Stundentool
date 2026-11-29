@@ -3,7 +3,7 @@
   "version": "0.2.1",
   "private": true,
   "scripts": {
-    "dev": "node scripts/prepare-inventory.mjs && node scripts/prepare-tabletop.mjs && node scripts/prepare-forum.mjs && node scripts/prepare-events.mjs && next dev",
+    "dev": "node scripts/prepare-inventory.mjs && node scripts/prepare-tabletop.mjs && node scripts/prepare-forum.mjs && node scripts/prepare-events.mjs && node scripts/prepare-bookings.mjs && next dev",
     "build": "prisma generate && next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint",

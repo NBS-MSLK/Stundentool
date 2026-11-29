@@ -1,0 +1,124 @@
+'use client';
+import { useEffect, useState } from 'react';
+
+type Machine = { id: string; title: string; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
+type Booking = { id: string; suggestionId: string; userId: string; userName: string; machineTitle: string; inventoryNumber: number | null; startTime: string; endTime: string; note: string | null; status: string };
+
+function formatRange(startTime: string, endTime: string) {
+  const start = new Date(startTime); const end = new Date(endTime);
+  const fmt = (d: Date) => d.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return `${fmt(start)} – ${fmt(end)}`;
+}
+
+export default function BorrowSection({ user }: { user: { id: string; name: string; role: string } }) {
+  const [machines, setMachines] = useState<Machine[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [myActiveCount, setMyActiveCount] = useState(0);
+  const [maxActive, setMaxActive] = useState(2);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ suggestionId: '', date: '', start: '', end: '', note: '' });
+
+  async function load() {
+    setLoading(true); setError('');
+    try {
+      const response = await fetch('/api/bookings', { cache: 'no-store' });
+      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'Buchungsdaten konnten nicht geladen werden.');
+      const data = await response.json();
+      setMachines(data.machines || []); setBookings(data.bookings || []);
+      setMyActiveCount(data.myActiveCount || 0); setMaxActive(data.maxActive || 2);
+      if (!form.suggestionId && data.machines?.length) setForm(f => ({ ...f, suggestionId: data.machines[0].id }));
+    } catch (err: any) {
+      setError(err.message || 'Fehler beim Laden.');
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); setError(''); setSuccess('');
+    if (!form.suggestionId || !form.date || !form.start || !form.end) { setError('Bitte Gerät, Datum und Uhrzeiten auswählen.'); return; }
+    const start = new Date(`${form.date}T${form.start}`);
+    const end = new Date(`${form.date}T${form.end}`);
+    if (!(end > start)) { setError('Die Endzeit muss nach der Startzeit liegen.'); return; }
+    setSaving(true);
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ suggestionId: form.suggestionId, startTime: start.toISOString(), endTime: end.toISOString(), note: form.note || undefined }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Buchung fehlgeschlagen.');
+      setSuccess('Buchung angelegt – das Gerät ist jetzt reserviert.');
+      setForm(f => ({ ...f, date: '', start: '', end: '', note: '' }));
+      await load();
+    } catch (err: any) { setError(err.message || 'Buchung fehlgeschlagen.'); }
+    finally { setSaving(false); }
+  }
+
+  async function cancelBooking(id: string) {
+    setError(''); setSuccess('');
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Stornierung fehlgeschlagen.');
+      setSuccess('Buchung storniert.');
+      await load();
+    } catch (err: any) { setError(err.message || 'Stornierung fehlgeschlagen.'); }
+  }
+
+  const myBookings = bookings.filter(b => b.userId === user.id);
+
+  return <section className="maker-borrow">
+    <div className="glass-card">
+      <span className="maker-eyebrow">Buchung anlegen</span>
+      <h2>Gerät reservieren</h2>
+      <p className="borrow-hint">Max. 2 Wochen im Voraus buchen. Du kannst maximal {maxActive} Zeiten gleichzeitig haben – aktuell {myActiveCount}.</p>
+      {error && <p className="borrow-error" role="alert">{error}</p>}
+      {success && <p className="borrow-success">{success}</p>}
+      <form onSubmit={submit} className="borrow-form">
+        <label className="borrow-field">Gerät
+          <select value={form.suggestionId} onChange={event => setForm(f => ({ ...f, suggestionId: event.target.value }))} required>
+            {machines.map(machine => <option key={machine.id} value={machine.id}>{machine.title} (INV-{String(machine.inventoryNumber).padStart(4, '0')})</option>)}
+          </select>
+        </label>
+        <label className="borrow-field">Datum<input type="date" value={form.date} onChange={event => setForm(f => ({ ...f, date: event.target.value }))} min={new Date().toISOString().slice(0, 10)} required /></label>
+        <label className="borrow-field">Von<input type="time" value={form.start} onChange={event => setForm(f => ({ ...f, start: event.target.value }))} required /></label>
+        <label className="borrow-field">Bis<input type="time" value={form.end} onChange={event => setForm(f => ({ ...f, end: event.target.value }))} required /></label>
+        <label className="borrow-field borrow-note">Notiz (optional)<input type="text" value={form.note} onChange={event => setForm(f => ({ ...f, note: event.target.value }))} maxLength={500} placeholder="z.B. 3D-Druck: Gehäuse für …" /></label>
+        <button type="submit" className="btn-primary" disabled={saving || myActiveCount >= maxActive || loading}>{saving ? 'Speichern …' : 'Jetzt buchen'}</button>
+      </form>
+      {myActiveCount >= maxActive && <p className="borrow-hint">Du hast bereits {maxActive} aktive Buchungen. Storniere eine, bevor du eine neue anlegst.</p>}
+    </div>
+
+    <div className="glass-card">
+      <span className="maker-eyebrow">Meine Buchungen</span>
+      <h2>{myBookings.length ? `${myBookings.length} aktive Buchung${myBookings.length === 1 ? '' : 'en'}` : 'Keine aktiven Buchungen'}</h2>
+      {myBookings.length === 0 && <p className="borrow-hint">Keine Buchungen – lege oben eine neue an.</p>}
+      <div className="borrow-list">
+        {myBookings.map(booking => <div key={booking.id} className="borrow-item">
+          <div><strong>{booking.machineTitle}</strong><span>{formatRange(booking.startTime, booking.endTime)}</span>{booking.note && <em>{booking.note}</em>}</div>
+          <button type="button" className="btn-danger" onClick={() => cancelBooking(booking.id)}>Stornieren</button>
+        </div>)}
+      </div>
+    </div>
+
+    <div className="glass-card">
+      <span className="maker-eyebrow">Verfügbarkeit</span>
+      <h2>Geräte & Buchungen</h2>
+      {loading ? <p className="borrow-hint">Lade …</p> : <div className="borrow-list">
+        {machines.map(machine => {
+          const machineBookings = bookings.filter(b => b.suggestionId === machine.id);
+          return <div key={machine.id} className="borrow-item">
+            <div><strong>{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
+            {machineBookings.length ? <div className="borrow-booked">{machineBookings.map(b => <span key={b.id}>{b.userName}: {formatRange(b.startTime, b.endTime)}</span>)}</div> : <span className="borrow-free">Frei</span>}
+          </div>;
+        })}
+      </div>}
+    </div>
+  </section>;
+}

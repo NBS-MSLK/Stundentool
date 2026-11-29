@@ -33,7 +33,7 @@ function DashboardFrame({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const requestedTab = searchParams.get('tab');
-  const tabs: DashboardTab[] = ['WEBHEIMAT', 'STUNDEN', 'TASKS', 'EQUIPMENT', 'INVENTORY', 'LEADER'];
+  const tabs: DashboardTab[] = ['WEBHEIMAT', 'STUNDEN', 'TASKS', 'EQUIPMENT', 'INVENTORY', 'BORROW', 'LEADER'];
   const activeTab = pathname.startsWith('/dashboard/forum') ? 'FORUM'
     : pathname.startsWith('/dashboard/tasks') ? 'TASKS'
     : pathname.startsWith('/dashboard/equipment') ? (pathname.endsWith('/purchased') ? 'INVENTORY' : equipmentTab)

@@ -19,7 +19,7 @@ function run(file, args = [], server = false) {
     child.once('exit', (code, signal) => resolve(server || stopping ? shutdownExitCode(code, signal) : (code ?? 1)));
   });
 }
-for (const script of ['prepare-session-table', 'migrate-passwords', 'prepare-inventory', 'prepare-tabletop', 'prepare-forum', 'prepare-events']) {
+for (const script of ['prepare-session-table', 'migrate-passwords', 'prepare-inventory', 'prepare-tabletop', 'prepare-forum', 'prepare-events', 'prepare-bookings']) {
   const code = await run(fileURLToPath(new URL(`./${script}.mjs`, import.meta.url)));
   if (code !== 0 || stopping) process.exit(code);
 }

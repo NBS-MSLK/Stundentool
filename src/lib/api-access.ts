@@ -97,6 +97,7 @@ async function authorize(route: string, request: Request, params: Params, body: 
       if (!read) deny(); return;
     case '/api/polls/[id]/vote': return;
     case '/api/tasks': return;
+    case '/api/bookings': return;
     case '/api/tasks/[id]':
       if (!read) own(user, exists(await prisma.task.findUnique({ where: { id } })).creatorId);
       return;

@@ -390,3 +390,19 @@ model ForumComment {
  @@index([topicId, createdAt])
  @@index([parentId])
 }
+
+model Booking {
+  id          String   @id @default(uuid())
+  suggestionId String
+  userId      String
+  startTime   DateTime
+  endTime     DateTime
+  note        String?
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  cancelledAt DateTime?
+
+  @@index([suggestionId, startTime])
+  @@index([userId])
+  @@index([status])
+}
