@@ -991,24 +991,42 @@ body { padding-bottom: 72px; }
 @media (max-width: 650px) { .maker-start-sidebar > .glass-card { padding: 18px; } }
 
 /* Ausleihen – Buchungssystem */
-.maker-borrow { display: grid; gap: 20px; }
-.maker-borrow .glass-card { padding: 1.5rem; }
-.maker-borrow .glass-card h2 { font-size: 1.35rem; margin: 6px 0 10px; color: var(--text-primary); }
-.borrow-hint { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 14px; }
-.borrow-error { font-size: 13px; color: var(--danger); background: #fdeaef; border: 1px solid #f3c2d2; padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
-.borrow-success { font-size: 13px; color: var(--success); background: #e8f5f1; border: 1px solid #bfe3d9; padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
-.borrow-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
-.borrow-field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: .03em; }
-.borrow-field input, .borrow-field select { padding: .7rem .9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-weight: 400; }
+.maker-borrow { display: grid; gap: 22px; }
+.maker-borrow .glass-card { padding: 1.6rem; }
+.maker-borrow .glass-card h2 { font-size: 1.45rem; margin: 6px 0 10px; color: var(--text-primary); }
+.borrow-hint { font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin: 0 0 16px; }
+.borrow-error { font-size: 14px; color: var(--danger); background: #fdeaef; border: 1px solid #f3c2d2; padding: 10px 14px; border-radius: 10px; margin: 0 0 14px; }
+.borrow-success { font-size: 14px; color: var(--success); background: #e8f5f1; border: 1px solid #bfe3d9; padding: 10px 14px; border-radius: 10px; margin: 0 0 14px; }
+.borrow-form { display: grid; gap: 18px; }
+.borrow-field { display: grid; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-secondary); letter-spacing: .02em; }
+.borrow-machine-picker { border: 0; padding: 0; margin: 0; }
+.borrow-machine-picker legend { font-size: 14px; font-weight: 700; color: var(--text-secondary); letter-spacing: .02em; padding: 0; margin-bottom: 10px; }
+.borrow-machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.borrow-machine-card { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 12px 10px; border: 2px solid var(--border-color); border-radius: 14px; background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; text-align: center; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.borrow-machine-card:hover { border-color: var(--accent-primary); transform: translateY(-2px); }
+.borrow-machine-card.is-selected { border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(57,39,118,.2); background: var(--bg-tertiary, var(--bg-secondary)); }
+.borrow-machine-name { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.borrow-machine-inv { font-size: 11px; color: var(--text-secondary); }
+.borrow-thumb { object-fit: cover; border-radius: 10px; border: 1px solid var(--border-color); }
+.borrow-thumb-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--bg-tertiary, #efe9fb); color: var(--accent-primary); font-size: 24px; }
+.borrow-datetime-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 18px; }
+.borrow-field input, .borrow-field select { padding: .85rem 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-weight: 500; font-size: 16px; width: 100%; }
 .borrow-field input:focus, .borrow-field select:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(57,39,118,.18); }
-.borrow-note { grid-column: 1 / -1; }
-.borrow-form .btn-primary { justify-self: start; padding: .75rem 1.6rem; }
-.borrow-list { display: grid; gap: 10px; }
-.borrow-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border-color); }
-.borrow-item > div { display: grid; gap: 3px; min-width: 0; }
-.borrow-item strong { color: var(--text-primary); font-size: 14px; }
-.borrow-item span, .borrow-item em { font-size: 12px; color: var(--text-secondary); font-style: normal; }
-.borrow-booked { display: grid; gap: 4px; text-align: right; }
-.borrow-booked span { color: var(--text-secondary); font-size: 12px; }
-.borrow-free { color: var(--success); font-weight: 700; font-size: 13px; white-space: nowrap; }
-@media (max-width: 650px) { .borrow-form { grid-template-columns: 1fr; } .borrow-item { flex-direction: column; align-items: flex-start; } .borrow-booked { text-align: left; } }
+.borrow-note input { font-size: 16px; }
+.borrow-form .btn-primary { justify-self: start; padding: .85rem 1.9rem; font-size: 16px; }
+.borrow-list { display: grid; gap: 12px; }
+.borrow-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border-color); }
+.borrow-item-main { display: grid; gap: 4px; min-width: 0; }
+.borrow-item-main strong { color: var(--text-primary); font-size: 16px; }
+.borrow-item-main span, .borrow-item-main em { font-size: 14px; color: var(--text-secondary); font-style: normal; }
+.borrow-machine-line { display: flex; align-items: center; gap: 14px; }
+.borrow-machine-line > div { display: grid; gap: 4px; }
+.borrow-booked { display: grid; gap: 5px; text-align: right; }
+.borrow-booked span { color: var(--text-secondary); font-size: 14px; }
+.borrow-free { color: var(--success); font-weight: 700; font-size: 15px; white-space: nowrap; }
+@media (max-width: 650px) {
+  .borrow-machine-grid { grid-template-columns: repeat(2, 1fr); }
+  .borrow-datetime-row { grid-template-columns: 1fr; gap: 14px; }
+  .borrow-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .borrow-booked { text-align: left; }
+}

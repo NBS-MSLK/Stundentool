@@ -21,8 +21,8 @@ async function handleGET() {
   const session = await getSession();
   if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
 
-  const machines = await prisma.$queryRaw<Array<{ id: string; title: string; inventoryNumber: number | null; categoryName: string | null; locationName: string | null }>>`
-    SELECT s.id, s.title, n.number AS inventoryNumber, c.name AS categoryName, l.name AS locationName
+  const machines = await prisma.$queryRaw<Array<{ id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null }>>`
+    SELECT s.id, s.title, s.imageUrl AS imageUrl, n.number AS inventoryNumber, c.name AS categoryName, l.name AS locationName
     FROM EquipmentSuggestion s
     LEFT JOIN InventoryNumber n ON n.suggestionId = s.id
     LEFT JOIN InventoryAssignment a ON a.suggestionId = s.id

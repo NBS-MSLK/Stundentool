@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-type Machine = { id: string; title: string; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
+type Machine = { id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
 type Booking = { id: string; suggestionId: string; userId: string; userName: string; machineTitle: string; inventoryNumber: number | null; startTime: string; endTime: string; note: string | null; status: string };
 
 function formatRange(startTime: string, endTime: string) {
@@ -19,6 +19,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [saving, setSaving] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [form, setForm] = useState({ suggestionId: '', date: '', start: '', end: '', note: '' });
 
   async function load() {
@@ -73,6 +74,13 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
 
   const myBookings = bookings.filter(b => b.userId === user.id);
 
+  function machineImage(machine: Machine, size: string) {
+    if (machine.imageUrl && !failedImages[machine.id]) {
+      return <img src={machine.imageUrl} alt={machine.title} className="borrow-thumb" style={{ width: size, height: size }} loading="lazy" onError={() => setFailedImages(prev => ({ ...prev, [machine.id]: true }))} />;
+    }
+    return <span className="borrow-thumb borrow-thumb-fallback" style={{ width: size, height: size }}>⚙</span>;
+  }
+
   return <section className="maker-borrow">
     <div className="glass-card">
       <span className="maker-eyebrow">Buchung anlegen</span>
@@ -81,16 +89,38 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
       {error && <p className="borrow-error" role="alert">{error}</p>}
       {success && <p className="borrow-success">{success}</p>}
       <form onSubmit={submit} className="borrow-form">
-        <label className="borrow-field">Gerät
-          <select value={form.suggestionId} onChange={event => setForm(f => ({ ...f, suggestionId: event.target.value }))} required>
-            {machines.map(machine => <option key={machine.id} value={machine.id}>{machine.title} (INV-{String(machine.inventoryNumber).padStart(4, '0')})</option>)}
-          </select>
+        <fieldset className="borrow-field borrow-machine-picker">
+          <legend>Gerät</legend>
+          <div className="borrow-machine-grid" role="radiogroup" aria-label="Gerät wählen">
+            {machines.map(machine => <button
+              key={machine.id}
+              type="button"
+              role="radio"
+              aria-checked={form.suggestionId === machine.id}
+              className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}`}
+              onClick={() => setForm(f => ({ ...f, suggestionId: machine.id }))}
+            >
+              {machineImage(machine, '56px')}
+              <span className="borrow-machine-name">{machine.title}</span>
+              {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
+            </button>)}
+          </div>
+        </fieldset>
+        <div className="borrow-datetime-row">
+          <label className="borrow-field">Datum
+            <input type="date" value={form.date} onChange={event => setForm(f => ({ ...f, date: event.target.value }))} min={new Date().toISOString().slice(0, 10)} required />
+          </label>
+          <label className="borrow-field">Von
+            <input type="time" value={form.start} onChange={event => setForm(f => ({ ...f, start: event.target.value }))} required />
+          </label>
+          <label className="borrow-field">Bis
+            <input type="time" value={form.end} onChange={event => setForm(f => ({ ...f, end: event.target.value }))} required />
+          </label>
+        </div>
+        <label className="borrow-field borrow-note">Notiz (optional)
+          <input type="text" value={form.note} onChange={event => setForm(f => ({ ...f, note: event.target.value }))} maxLength={500} placeholder="z.B. 3D-Druck: Gehäuse für …" />
         </label>
-        <label className="borrow-field">Datum<input type="date" value={form.date} onChange={event => setForm(f => ({ ...f, date: event.target.value }))} min={new Date().toISOString().slice(0, 10)} required /></label>
-        <label className="borrow-field">Von<input type="time" value={form.start} onChange={event => setForm(f => ({ ...f, start: event.target.value }))} required /></label>
-        <label className="borrow-field">Bis<input type="time" value={form.end} onChange={event => setForm(f => ({ ...f, end: event.target.value }))} required /></label>
-        <label className="borrow-field borrow-note">Notiz (optional)<input type="text" value={form.note} onChange={event => setForm(f => ({ ...f, note: event.target.value }))} maxLength={500} placeholder="z.B. 3D-Druck: Gehäuse für …" /></label>
-        <button type="submit" className="btn-primary" disabled={saving || myActiveCount >= maxActive || loading}>{saving ? 'Speichern …' : 'Jetzt buchen'}</button>
+        <button type="submit" className="btn-primary" disabled={saving || myActiveCount >= maxActive || loading || !machines.length}>{saving ? 'Speichern …' : 'Jetzt buchen'}</button>
       </form>
       {myActiveCount >= maxActive && <p className="borrow-hint">Du hast bereits {maxActive} aktive Buchungen. Storniere eine, bevor du eine neue anlegst.</p>}
     </div>
@@ -101,8 +131,8 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
       {myBookings.length === 0 && <p className="borrow-hint">Keine Buchungen – lege oben eine neue an.</p>}
       <div className="borrow-list">
         {myBookings.map(booking => <div key={booking.id} className="borrow-item">
-          <div><strong>{booking.machineTitle}</strong><span>{formatRange(booking.startTime, booking.endTime)}</span>{booking.note && <em>{booking.note}</em>}</div>
-          <button type="button" className="btn-danger" onClick={() => cancelBooking(booking.id)}>Stornieren</button>
+          <div className="borrow-item-main"><strong>{booking.machineTitle}</strong><span>{formatRange(booking.startTime, booking.endTime)}</span>{booking.note && <em>{booking.note}</em>}</div>
+          <button type="button" className="btn-danger btn-compact" onClick={() => cancelBooking(booking.id)}>Stornieren</button>
         </div>)}
       </div>
     </div>
@@ -114,7 +144,10 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
         {machines.map(machine => {
           const machineBookings = bookings.filter(b => b.suggestionId === machine.id);
           return <div key={machine.id} className="borrow-item">
-            <div><strong>{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
+            <div className="borrow-item-main borrow-machine-line">
+              {machineImage(machine, '48px')}
+              <div><strong>{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
+            </div>
             {machineBookings.length ? <div className="borrow-booked">{machineBookings.map(b => <span key={b.id}>{b.userName}: {formatRange(b.startTime, b.endTime)}</span>)}</div> : <span className="borrow-free">Frei</span>}
           </div>;
         })}
