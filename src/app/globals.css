@@ -990,7 +990,7 @@ body { padding-bottom: 72px; }
 .maker-forum-all { color: var(--accent-text); font-size: 13px; font-weight: 600; }
 @media (max-width: 650px) { .maker-start-sidebar > .glass-card { padding: 18px; } }
 
-/* Ausleihen – Buchungssystem */
+/* Buchen – Buchungssystem */
 .maker-borrow { display: grid; gap: 22px; }
 .maker-borrow .glass-card { padding: 1.6rem; }
 .maker-borrow .glass-card h2 { font-size: 1.45rem; margin: 6px 0 10px; color: var(--text-primary); }

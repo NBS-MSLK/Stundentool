@@ -88,7 +88,7 @@ async function handlePOST(request: Request) {
   const assignment = await prisma.inventoryAssignment.findUnique({ where: { suggestionId: machine.id } });
   const category = assignment ? await prisma.inventoryCategory.findUnique({ where: { id: assignment.categoryId } }) : null;
   const categoryName = category?.name ?? null;
-  if (!isBookable(categoryName)) throw new AccessError(400, 'Dieses Gerät ist nicht über das Ausleihsystem buchbar.');
+  if (!isBookable(categoryName)) throw new AccessError(400, 'Dieses Gerät ist nicht über das Buchungssystem buchbar.');
 
   const mine = await prisma.booking.count({
     where: { userId: session.user.id, status: 'ACTIVE', endTime: { gt: new Date() } },

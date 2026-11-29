@@ -166,7 +166,7 @@ export default function Dashboard() {
 
   const totalHours = entries.reduce((sum, entry) => sum + Math.max(1, Math.ceil((new Date(entry.endTime!).getTime() - new Date(entry.startTime).getTime()) / 3600000)), 0);
   const monthHours = entries.filter(entry => { const date = new Date(entry.startTime); const now = new Date(); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).reduce((sum, entry) => sum + Math.max(1, Math.ceil((new Date(entry.endTime!).getTime() - new Date(entry.startTime).getTime()) / 3600000)), 0);
-  const tabs = [{id: 'WEBHEIMAT', label: 'Start', icon: 'grid'}, {id: 'STUNDEN', label: 'Stunden', icon: 'clock'}, {id: 'TASKS', label: 'Aufgaben', icon: 'tasks'}, {id: 'EQUIPMENT', label: 'Anschaffungen', icon: 'money'}, {id: 'INVENTORY', label: 'Ausstattung', icon: 'box'}, {id: 'BORROW', label: 'Ausleihen', icon: 'calendar'}, {id: 'LEADER', label: 'LEADER-Förderung', icon: 'money'}] as const;
+  const tabs = [{id: 'WEBHEIMAT', label: 'Start', icon: 'grid'}, {id: 'STUNDEN', label: 'Stunden', icon: 'clock'}, {id: 'TASKS', label: 'Aufgaben', icon: 'tasks'}, {id: 'EQUIPMENT', label: 'Anschaffungen', icon: 'money'}, {id: 'INVENTORY', label: 'Ausstattung', icon: 'box'}, {id: 'BORROW', label: 'Buchen', icon: 'calendar'}, {id: 'LEADER', label: 'LEADER-Förderung', icon: 'money'}] as const;
   const currentLabel = tabs.find(tab => tab.id === activeTab)!.label;
   const showHours = activeTab === 'STUNDEN';
   const projectHours = stats.hardcodedBaseHours + stats.systemActiveHours;

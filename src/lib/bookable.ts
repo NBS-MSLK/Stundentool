@@ -1,4 +1,4 @@
-// Geräte, die über das Ausleihsystem gebucht werden können (Kategorienamen aus dem Inventar).
+// Geräte, die über das Buchungssystem gebucht werden können (Kategorienamen aus dem Inventar).
 export const BOOKABLE_CATEGORIES = [
   '3D-Drucker',
   'Resin 3D-Drucker',
