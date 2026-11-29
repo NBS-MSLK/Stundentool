@@ -20,8 +20,20 @@ const MACHINE_COLORS: Record<string, string> = {
   'Lasercutter': '#d64550',
   'UV-Drucker': '#38a169',
 };
+const CATEGORY_LABELS: Record<string, string> = {
+  '3D-Drucker': '3D-Drucker',
+  'Resin 3D-Drucker': 'Resin-Drucker',
+  'Große CNC-Maschine': 'große CNC',
+  'Kleine CNC-Maschine': 'Desktop CNC',
+  'Handgeführte CNC': 'Handgeführte CNC',
+  'Lasercutter': 'Laser',
+  'EufyMake e1 UV Drucker': 'UV-Drucker',
+};
 function machineColor(categoryName: string | null) {
   return (categoryName && MACHINE_COLORS[categoryName]) || '#6b7280';
+}
+function machineLabel(categoryName: string | null) {
+  return (categoryName && CATEGORY_LABELS[categoryName]) || categoryName || '';
 }
 
 export default function BorrowSection({ user }: { user: { id: string; name: string; role: string } }) {
@@ -118,6 +130,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               onClick={() => setForm(f => ({ ...f, suggestionId: machine.id }))}
             >
               {machineImage(machine, 'full')}
+              <span className="borrow-machine-cat">{machineLabel(machine.categoryName)}</span>
               <span className="borrow-machine-name"><span className="machine-dot" aria-hidden="true" />{machine.title}</span>
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
             </button>)}
@@ -167,7 +180,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
           return <div key={machine.id} className="borrow-item" style={{ '--machine-color': machineColor(machine.categoryName) } as React.CSSProperties}>
             <div className="borrow-item-main borrow-machine-line">
               {machineImage(machine, 'small')}
-              <div><strong><span className="machine-dot" aria-hidden="true" />{machine.title}</strong><span>{machine.categoryName}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
+              <div><strong><span className="machine-dot" aria-hidden="true" />{machine.title}</strong><span>{machineLabel(machine.categoryName)}{machine.locationName ? ` · ${machine.locationName}` : ''}</span></div>
             </div>
             {machineBookings.length ? <div className="borrow-booked">{machineBookings.map(b => <span key={b.id}>{b.userName}: {formatRange(b.startTime, b.endTime)}</span>)}</div> : <span className="borrow-free">Frei</span>}
           </div>;
