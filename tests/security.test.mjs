@@ -103,7 +103,7 @@ test('session and API access integration', { timeout: 300000 }, async t => {
         assert.equal(topics[0].authorName, alice.name);
         assert.equal(topics[0].activity, 'Kommentar');
         assert.equal(topics[1].authorName, admin.name);
-        assert.deepEqual(Object.keys(topics[0]).sort(), ['activity', 'authorName', 'id', 'lastActivityAt', 'title']);
+        assert.deepEqual(Object.keys(topics[0]).sort(), ['activity', 'authorName', 'commentId', 'id', 'lastActivityAt', 'title']);
       } finally {
         await prisma.forumTopic.deleteMany({ where: { id: { in: ids } } });
       }
