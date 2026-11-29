@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import WeekCalendar from './WeekCalendar';
 
 type Machine = { id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
 type Booking = { id: string; suggestionId: string; userId: string; userName: string; machineTitle: string; inventoryNumber: number | null; startTime: string; endTime: string; note: string | null; status: string };
@@ -100,7 +101,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}`}
               onClick={() => setForm(f => ({ ...f, suggestionId: machine.id }))}
             >
-              {machineImage(machine, '56px')}
+              {machineImage(machine, '72px')}
               <span className="borrow-machine-name">{machine.title}</span>
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
             </button>)}
@@ -123,6 +124,10 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
         <button type="submit" className="btn-primary" disabled={saving || myActiveCount >= maxActive || loading || !machines.length}>{saving ? 'Speichern …' : 'Jetzt buchen'}</button>
       </form>
       {myActiveCount >= maxActive && <p className="borrow-hint">Du hast bereits {maxActive} aktive Buchungen. Storniere eine, bevor du eine neue anlegst.</p>}
+    </div>
+
+    <div className="glass-card">
+      <WeekCalendar bookings={bookings} />
     </div>
 
     <div className="glass-card">
