@@ -159,6 +159,40 @@ input {
 
 }
 
+.btn-secondary {
+
+  background: transparent;
+
+  color: inherit;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 8px;
+
+  padding: 6px 14px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+}
+
+.btn-secondary:hover:not(:disabled) {
+
+  background: rgba(255, 255, 255, 0.08);
+
+}
+
+.btn-secondary:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+}
+
 
 .btn-success {
 

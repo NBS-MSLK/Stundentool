@@ -80,4 +80,28 @@ async function handlePUT(request: Request, context: { params: Promise<{ id: stri
   });
 }
 
+async function handleDELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
+  if (session.user.role !== 'ADMIN') throw new AccessError(403, 'Nur der Admin darf Buchungen löschen.');
+
+  const { id } = await context.params;
+  const booking = await prisma.booking.findUnique({ where: { id } });
+  if (!booking) throw new AccessError(404, 'Buchung nicht gefunden.');
+
+  await prisma.booking.delete({ where: { id } });
+
+  await prisma.activityLog.create({
+    data: {
+      userId: session.user.id,
+      userName: session.user.name,
+      action: 'Buchung gelöscht',
+      details: `Buchung ${id} (${booking.suggestionId}) gelöscht`,
+    },
+  }).catch(() => {});
+
+  return NextResponse.json({ deleted: true, id });
+}
+
 export const PUT = secureRoute('/api/bookings/[id]', handlePUT);
+export const DELETE = secureRoute('/api/bookings/[id]', handleDELETE);

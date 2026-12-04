@@ -8,9 +8,34 @@ async function handlePOST(request: Request) {
   if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
   if (session.user.role !== 'ADMIN') throw new AccessError(403, 'Nur der Admin darf abrechnen.');
 
-  let body: { userId?: string } = {};
+  let body: { userId?: string; entryId?: string; billed?: boolean } = {};
   try { body = await request.json(); } catch { /* no body */ }
-  if (!body.userId || typeof body.userId !== 'string') throw new AccessError(400, 'Bitte eine Person angeben.');
+
+  // Einzelne Buchung umschalten: { entryId, billed }
+  if (body.entryId && typeof body.entryId === 'string') {
+    const booking = await prisma.booking.findUnique({ where: { id: body.entryId } });
+    if (!booking) throw new AccessError(404, 'Buchung nicht gefunden.');
+    if (booking.endTime > new Date()) throw new AccessError(409, 'Diese Buchung ist noch nicht beendet.');
+
+    const billed = body.billed !== false;
+    const updated = await prisma.booking.update({
+      where: { id: booking.id },
+      data: { billedAt: billed ? new Date() : null },
+    });
+
+    await prisma.activityLog.create({
+      data: {
+        userId: session.user.id,
+        userName: session.user.name,
+        action: billed ? 'Abrechnung abgerechnet' : 'Abrechnung storniert',
+        details: `${booking.id}: Buchung ${billed ? 'als abgerechnet markiert' : 'wieder offen'}`,
+      },
+    }).catch(() => {});
+
+    return NextResponse.json({ updated: 1, entryId: booking.id, billedAt: updated.billedAt?.toISOString() ?? null });
+  }
+
+  if (!body.userId || typeof body.userId !== 'string') throw new AccessError(400, 'Bitte eine Person oder eine Buchung angeben.');
 
   const target = await prisma.user.findUnique({ where: { id: body.userId }, select: { id: true, name: true } });
   if (!target) throw new AccessError(404, 'Person nicht gefunden.');
