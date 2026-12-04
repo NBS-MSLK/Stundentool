@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
 type Machine = { id: string; title: string; categoryName: string | null };
-type Member = { id: string; name: string };
+type Member = { id: string; name: string; role: string };
 type AccessRow = { userId: string; suggestionId: string };
 
 export default function AccessAdmin({ user }: { user: any }) {
@@ -96,7 +96,11 @@ export default function AccessAdmin({ user }: { user: any }) {
                   aria-pressed={m.id === selectedId}
                 >
                   <span className="access-member-name">{m.name}</span>
-                  <span className="access-member-count">{grantedCount(m.id)}/{machines.length}</span>
+                  {m.role === 'ADMIN' ? (
+                    <span className="access-member-count">Admin</span>
+                  ) : (
+                    <span className="access-member-count">{grantedCount(m.id)}/{machines.length}</span>
+                  )}
                 </button>
               </li>
             ))}
@@ -108,13 +112,18 @@ export default function AccessAdmin({ user }: { user: any }) {
             <>
               <div className="access-panel-head">
                 <h3>{selected.name}</h3>
-                <span className="access-panel-count">{grantedCount(selected.id)} von {machines.length} freigeschaltet</span>
+                <span className="access-panel-count">
+                  {selected.role === 'ADMIN'
+                    ? 'Admin — automatisch auf alle Maschinen'
+                    : `${grantedCount(selected.id)} von ${machines.length} freigeschaltet`}
+                </span>
               </div>
               <ul className="access-machine-list">
                 {machines.map(machine => {
                   const key = `${selected.id}|${machine.id}`;
                   const has = accessSet.has(key);
                   const busy = busyKey === key;
+                  const isAdmin = selected.role === 'ADMIN';
                   return (
                     <li key={machine.id} className="access-machine-row">
                       <span className="access-machine-info">
@@ -123,12 +132,12 @@ export default function AccessAdmin({ user }: { user: any }) {
                       </span>
                       <button
                         type="button"
-                        className={`access-toggle${has ? ' is-on' : ''}`}
-                        disabled={busy}
-                        aria-pressed={has}
-                        title={`${selected.name} ↔ ${machine.title}`}
-                        onClick={() => toggle(selected, machine)}
-                      >{busy ? '…' : (has ? '✓ Freigeschaltet' : '🔒 Gesperrt')}</button>
+                        className={`access-toggle${has || isAdmin ? ' is-on' : ''}`}
+                        disabled={busy || isAdmin}
+                        aria-pressed={has || isAdmin}
+                        title={isAdmin ? `${selected.name} — Admin, automatisch Zugriff` : `${selected.name} ↔ ${machine.title}`}
+                        onClick={isAdmin ? undefined : () => toggle(selected, machine)}
+                      >{busy ? '…' : (isAdmin ? '✓ Automatisch' : (has ? '✓ Freigeschaltet' : '🔒 Gesperrt'))}</button>
                     </li>
                   );
                 })}

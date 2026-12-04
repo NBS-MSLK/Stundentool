@@ -19,8 +19,8 @@ async function handleGET() {
   const bookableIds = bookable.map(m => m.id);
 
   const members = await prisma.user.findMany({
-    where: { role: 'USER' },
-    select: { id: true, name: true },
+    where: { role: { in: ['USER', 'ADMIN'] } },
+    select: { id: true, name: true, role: true },
     orderBy: { name: 'asc' },
   });
   const access = await prisma.machineAccess.findMany({
@@ -41,8 +41,9 @@ async function handlePOST(request: Request) {
   if (typeof body.suggestionId !== 'string' || !body.suggestionId) throw new AccessError(400, 'Bitte ein Gerät angeben.');
   if (body.action !== 'grant' && body.action !== 'revoke') throw new AccessError(400, 'Ungültige Aktion.');
 
-  const member = await prisma.user.findUnique({ where: { id: body.userId }, select: { id: true, name: true } });
+  const member = await prisma.user.findUnique({ where: { id: body.userId }, select: { id: true, name: true, role: true } });
   if (!member) throw new AccessError(404, 'Mitglied nicht gefunden.');
+  if (member.role === 'ADMIN') throw new AccessError(400, 'Admins haben automatisch Zugriff auf alle Maschinen.');
   const machine = await prisma.equipmentSuggestion.findUnique({ where: { id: body.suggestionId }, select: { id: true, title: true } });
   if (!machine) throw new AccessError(404, 'Gerät nicht gefunden.');
 

@@ -1195,4 +1195,4 @@ html[data-theme="dark"] .week-slot-user { color: #d6cfe6; }
   min-height: 44px;
 }
 .access-toggle.is-on { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
-.access-toggle:disabled { opacity: 0.5; cursor: wait; }
+.access-toggle:disabled { opacity: 0.55; cursor: not-allowed; }
