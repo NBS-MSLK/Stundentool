@@ -1009,6 +1009,7 @@ body { padding-bottom: 72px; }
 .machine-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--machine-color, #6b7280); }
 .borrow-machine-cat { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
 .borrow-machine-inv { font-size: 11px; color: var(--text-secondary); }
+.borrow-machine-price { font-size: 13px; font-weight: 700; color: var(--accent-primary); background: var(--bg-tertiary, #efe9fb); border-radius: 8px; padding: 4px 10px; }
 .borrow-thumb { object-fit: cover; border-radius: 10px; border: 1px solid var(--border-color); }
 .borrow-thumb-full { height: 192px; width: auto; max-width: 100%; object-fit: contain; padding: 2px; }
 .borrow-thumb-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--bg-tertiary, #efe9fb); color: var(--accent-primary); font-size: 34px; }

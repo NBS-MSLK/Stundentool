@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import WeekCalendar from './WeekCalendar';
+import { isUVCategory, memberRatePerHour } from '@/lib/rates';
 
 type Machine = { id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
 type Booking = { id: string; suggestionId: string; userId: string; userName: string; machineTitle: string; inventoryNumber: number | null; startTime: string; endTime: string; note: string | null; status: string };
@@ -34,6 +35,11 @@ function machineColor(categoryName: string | null) {
 }
 function machineLabel(categoryName: string | null) {
   return (categoryName && CATEGORY_LABELS[categoryName]) || categoryName || '';
+}
+function priceLabel(categoryName: string | null) {
+  if (isUVCategory(categoryName)) return 'Tinte: 10 ml = 5 €';
+  const rate = memberRatePerHour(categoryName);
+  return rate > 0 ? `${rate} €/Std.` : '';
 }
 
 export default function BorrowSection({ user }: { user: { id: string; name: string; role: string } }) {
@@ -133,6 +139,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               <span className="borrow-machine-cat">{machineLabel(machine.categoryName)}</span>
               <span className="borrow-machine-name"><span className="machine-dot" aria-hidden="true" />{machine.title}</span>
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
+              <span className="borrow-machine-price">{priceLabel(machine.categoryName)}</span>
             </button>)}
           </div>
         </fieldset>
