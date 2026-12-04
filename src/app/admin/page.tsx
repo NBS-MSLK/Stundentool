@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import WebheimatAdmin from './components/WebheimatAdmin';
+import BillingAdmin from './components/BillingAdmin';
 import { USER_ROLES, isUserRole, type UserRole } from '@/lib/user-roles';
 
 export default function AdminView() {
@@ -10,7 +11,7 @@ export default function AdminView() {
   const [users, setUsers] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState('WEBHEIMAT'); // WEBHEIMAT, AKTUELL, ARCHIV, BENUTZER, LOGBUCH
+  const [activeTab, setActiveTab] = useState('WEBHEIMAT'); // WEBHEIMAT, AKTUELL, ARCHIV, BENUTZER, LOGBUCH, ABRECHNUNG
   const [passwords, setPasswords] = useState<{[key: string]: string}>({});
   const [newUserName, setNewUserName] = useState('');
   const [newUserPassword, setNewUserPassword] = useState('');
@@ -156,9 +157,11 @@ export default function AdminView() {
         <button onClick={() => setActiveTab('ARCHIV')} className="btn-primary" style={{ backgroundColor: activeTab === 'ARCHIV' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Archiv</button>
         <button onClick={() => setActiveTab('BENUTZER')} className="btn-primary" style={{ backgroundColor: activeTab === 'BENUTZER' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Benutzerverwaltung</button>
         <button onClick={() => setActiveTab('LOGBUCH')} className="btn-primary" style={{ backgroundColor: activeTab === 'LOGBUCH' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Logbuch</button>
+        <button onClick={() => setActiveTab('ABRECHNUNG')} className="btn-primary" style={{ backgroundColor: activeTab === 'ABRECHNUNG' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Abrechnung</button>
       </div>
 
       {activeTab === 'WEBHEIMAT' && <WebheimatAdmin user={user} />}
+      {activeTab === 'ABRECHNUNG' && <BillingAdmin user={user} />}
 
       {(activeTab === 'AKTUELL' || activeTab === 'ARCHIV') && (
         <div className="glass-card" style={{ overflowX: 'auto' }}>

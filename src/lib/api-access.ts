@@ -50,7 +50,7 @@ async function authorize(route: string, request: Request, params: Params, body: 
   const read = method === 'GET' || method === 'HEAD';
   const query = new URL(request.url).searchParams;
   const id = params.id;
-  identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop');
+  identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset');
 
   switch (route) {
     case '/api/events': if (!read) admin(user); return;

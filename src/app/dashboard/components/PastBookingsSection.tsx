@@ -22,14 +22,12 @@ function fmtEuro(n: number) {
 export default function PastBookingsSection({ user }: { user: { id: string; name: string; role: string } }) {
   const [entries, setEntries] = useState<PastEntry[]>([]);
   const [total, setTotal] = useState(0);
-  const [unbilledCount, setUnbilledCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ actualEndTime: '', inkMl: '', note: '' });
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [resetting, setResetting] = useState(false);
 
   const isAdmin = user.role === 'ADMIN';
 
@@ -39,7 +37,7 @@ export default function PastBookingsSection({ user }: { user: { id: string; name
       const response = await fetch('/api/bookings/past', { cache: 'no-store' });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Vergangene Buchungen konnten nicht geladen werden.');
-      setEntries(data.entries || []); setTotal(data.total || 0); setUnbilledCount(data.unbilledCount || 0);
+      setEntries(data.entries || []); setTotal(data.total || 0);
     } catch (err: any) {
       setError(err.message || 'Fehler beim Laden.');
     } finally { setLoading(false); }
@@ -74,18 +72,6 @@ export default function PastBookingsSection({ user }: { user: { id: string; name
     finally { setSavingId(null); }
   }
 
-  async function resetAll() {
-    setResetting(true); setError(''); setNotice('');
-    try {
-      const response = await fetch('/api/bookings/reset', { method: 'POST' });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Abrechnung fehlgeschlagen.');
-      setNotice(`${data.updated} Buchung(en) als abgerechnet markiert.`);
-      await load();
-    } catch (err: any) { setError(err.message || 'Abrechnung fehlgeschlagen.'); }
-    finally { setResetting(false); }
-  }
-
   const editable = (e: PastEntry) => e.status !== 'CANCELLED' && (isAdmin || (e.userId === user.id && e.editCount < 1));
 
   return (
@@ -95,7 +81,6 @@ export default function PastBookingsSection({ user }: { user: { id: string; name
         <h2>Vergangene Buchungen</h2>
         <p className="borrow-hint">
           {isAdmin ? 'Alle vergangen gebuchten Zeiten.' : 'Deine vergangenen Buchungen – hier sieht man, was in der Abrechnung landet.'}
-          {unbilledCount > 0 && isAdmin ? ` ${unbilledCount} unabgerechnet.` : ''}
         </p>
 
         {loading ? <p className="borrow-hint">Lade …</p> : (
@@ -105,11 +90,6 @@ export default function PastBookingsSection({ user }: { user: { id: string; name
                 <span className="past-total-label">Gesamtsumme</span>
                 <strong className="past-total-value">{fmtEuro(total)}</strong>
               </div>
-              {isAdmin && (
-                <button type="button" className="borrow-cancel" onClick={resetAll} disabled={resetting || unbilledCount === 0}>
-                  {resetting ? 'Markiere …' : 'Alle als abgerechnet markieren'}
-                </button>
-              )}
             </div>
 
             {error && <p className="borrow-error" role="alert">{error}</p>}
