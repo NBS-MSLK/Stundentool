@@ -98,6 +98,9 @@ async function authorize(route: string, request: Request, params: Params, body: 
     case '/api/polls/[id]/vote': return;
     case '/api/tasks': return;
     case '/api/bookings': return;
+    case '/api/bookings/past': return; // Eigener Filter + Admin-Gesamtsicht im Handler
+    case '/api/bookings/reset': if (!read) admin(user); return;
+    case '/api/bookings/[id]': return; // Besitzer/Admin-Regeln im Handler
     case '/api/tasks/[id]':
       if (!read) own(user, exists(await prisma.task.findUnique({ where: { id } })).creatorId);
       return;

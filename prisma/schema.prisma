@@ -401,6 +401,10 @@ model Booking {
   status      String   @default("ACTIVE")
   createdAt   DateTime @default(now())
   cancelledAt DateTime?
+  actualEndTime DateTime?   // korrigierte tatsächliche Endzeit (1x pro Buchung editierbar)
+  inkMl       Float?       // UV-Drucker: verbrauchte Tinte in ml
+  editCount   Int          @default(0)
+  billedAt    DateTime?    // gesetzt, wenn abgerechnet (Reset-Button)
 
   @@index([suggestionId, startTime])
   @@index([userId])

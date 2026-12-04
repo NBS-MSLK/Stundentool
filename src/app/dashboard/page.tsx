@@ -10,6 +10,7 @@ import LeaderFunding from './components/LeaderFunding';
 import Headlines from './components/Headlines';
 import InventorySection from './components/InventorySection';
 import BorrowSection from './components/BorrowSection';
+import PastBookingsSection from './components/PastBookingsSection';
 import EquipmentSection from './components/EquipmentSection';
 
 type User = { id: string, name: string, role: string };
@@ -187,7 +188,7 @@ export default function Dashboard() {
         {error && <div role="alert" className="maker-error">{error}</div>}
         {activeTab === 'WEBHEIMAT' && <Webheimat user={user} />}
         {activeTab === 'STUNDEN' && hoursContent}
-        {activeTab === 'WEBHEIMAT' ? null : activeTab === 'LEADER' ? <>          <section className="maker-community"><div className="maker-community-art"/><div className="maker-community-body"><span className="maker-eyebrow">Unser gemeinsames Ziel</span><h2>Aus Ideen wird Werkstatt.</h2><p>Wir packen zusammen an – Stunde für Stunde.</p><div className="maker-progress" role="progressbar" aria-label="Gemeinsames Stundenziel" aria-valuenow={Math.round(percentage)} aria-valuemin={0} aria-valuemax={100}><span style={{width: percentage + '%'}}/></div><div className="maker-progress-label"><strong>{projectHours.toLocaleString('de-DE')} / {stats.totalGoalHours.toLocaleString('de-DE')} Stunden</strong><span>{Math.round(percentage)} % geschafft</span></div></div></section><LeaderFunding stats={stats} /></> : activeTab === 'TASKS' ? <TaskManager user={user} /> : activeTab === 'EQUIPMENT' ? <EquipmentSection user={user} /> : activeTab === 'INVENTORY' ? <InventorySection canManage={user?.role === 'ADMIN'} /> : activeTab === 'BORROW' ? <BorrowSection user={user} /> : <>
+        {activeTab === 'WEBHEIMAT' ? null : activeTab === 'LEADER' ? <>          <section className="maker-community"><div className="maker-community-art"/><div className="maker-community-body"><span className="maker-eyebrow">Unser gemeinsames Ziel</span><h2>Aus Ideen wird Werkstatt.</h2><p>Wir packen zusammen an – Stunde für Stunde.</p><div className="maker-progress" role="progressbar" aria-label="Gemeinsames Stundenziel" aria-valuenow={Math.round(percentage)} aria-valuemin={0} aria-valuemax={100}><span style={{width: percentage + '%'}}/></div><div className="maker-progress-label"><strong>{projectHours.toLocaleString('de-DE')} / {stats.totalGoalHours.toLocaleString('de-DE')} Stunden</strong><span>{Math.round(percentage)} % geschafft</span></div></div></section><LeaderFunding stats={stats} /></> : activeTab === 'TASKS' ? <TaskManager user={user} /> : activeTab === 'EQUIPMENT' ? <EquipmentSection user={user} /> : activeTab === 'INVENTORY' ? <InventorySection canManage={user?.role === 'ADMIN'} /> : activeTab === 'BORROW' ? <><BorrowSection user={user} /><PastBookingsSection user={user} /></> : <>
       <div style={{ marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ fontSize: '1.2rem', fontWeight: 600, whiteSpace: 'nowrap' }}>Letzte Einträge</h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>

@@ -10,6 +10,17 @@ try {
     prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "Booking_userId_idx" ON "Booking"("userId")'),
     prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "Booking_status_idx" ON "Booking"("status")'),
   ]);
+  const info = await prisma.$queryRawUnsafe('PRAGMA table_info("Booking")');
+  const cols = new Set(info.map(r => r.name));
+  const additions = [
+    ['actualEndTime', 'DATETIME'],
+    ['inkMl', 'REAL'],
+    ['editCount', 'INTEGER NOT NULL DEFAULT 0'],
+    ['billedAt', 'DATETIME'],
+  ];
+  for (const [name, type] of additions) {
+    if (!cols.has(name)) await prisma.$executeRawUnsafe(`ALTER TABLE "Booking" ADD COLUMN "${name}" ${type}`);
+  }
   console.log('Booking table ready; existing application tables were not modified.');
 } finally {
   await prisma.$disconnect();

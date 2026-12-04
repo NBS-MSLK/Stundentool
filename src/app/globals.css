@@ -1063,3 +1063,22 @@ html[data-theme="dark"] .week-slot { background: color-mix(in srgb, var(--machin
 .week-slot-user { font-size: 11px; color: var(--text-secondary); }
 html[data-theme="dark"] .week-slot-user { color: #d6cfe6; }
 @media (max-width: 900px) { .week-grid { grid-template-columns: repeat(7, minmax(120px, 1fr)); } }
+
+.past-total-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.04); margin-bottom: 12px; flex-wrap: wrap; }
+.past-total-label { display: block; font-size: 12px; color: var(--text-muted, #9aa4b2); text-transform: uppercase; letter-spacing: .06em; }
+.past-total-value { font-size: 26px; font-weight: 800; }
+.past-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.past-entry { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+.past-entry-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.past-entry-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.past-machine { font-weight: 700; }
+.past-user { font-size: 12px; color: var(--text-muted, #9aa4b2); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 2px 8px; }
+.past-entry-cost { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.past-entry-meta { font-size: 13px; color: var(--text-muted, #9aa4b2); margin-top: 4px; line-height: 1.5; }
+.past-entry em { color: #f0a5a5; font-style: normal; font-weight: 600; }
+.past-edit-toggle { margin-top: 8px; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; cursor: pointer; }
+.past-edit-toggle:hover { background: rgba(255,255,255,.08); }
+.past-edit { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; }
+.past-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted, #9aa4b2); }
+.past-edit input { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: inherit; font-size: 14px; }
+.past-edit-actions { display: flex; gap: 8px; }
