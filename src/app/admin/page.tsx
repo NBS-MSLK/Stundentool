@@ -5,6 +5,7 @@ import Link from 'next/link';
 import WebheimatAdmin from './components/WebheimatAdmin';
 import BillingAdmin from './components/BillingAdmin';
 import AccessAdmin from './components/AccessAdmin';
+import AdminSidebar from './components/AdminSidebar';
 import { USER_ROLES, isUserRole, type UserRole } from '@/lib/user-roles';
 
 export default function AdminView() {
@@ -144,23 +145,10 @@ export default function AdminView() {
   const currentEntries = entries.filter(e => activeTab === 'AKTUELL' ? !e.isArchived : e.isArchived);
 
   return (
-    <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <h1>Admin Übersicht</h1>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <Link href="/dashboard" className="btn-primary" style={{ backgroundColor: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Zurück zum Dashboard</Link>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <button onClick={() => setActiveTab('WEBHEIMAT')} className="btn-primary" style={{ backgroundColor: activeTab === 'WEBHEIMAT' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Webheimat</button>
-        <button onClick={() => setActiveTab('AKTUELL')} className="btn-primary" style={{ backgroundColor: activeTab === 'AKTUELL' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Offene Einträge</button>
-        <button onClick={() => setActiveTab('ARCHIV')} className="btn-primary" style={{ backgroundColor: activeTab === 'ARCHIV' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Archiv</button>
-        <button onClick={() => setActiveTab('BENUTZER')} className="btn-primary" style={{ backgroundColor: activeTab === 'BENUTZER' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Benutzerverwaltung</button>
-        <button onClick={() => setActiveTab('LOGBUCH')} className="btn-primary" style={{ backgroundColor: activeTab === 'LOGBUCH' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Logbuch</button>
-        <button onClick={() => setActiveTab('ABRECHNUNG')} className="btn-primary" style={{ backgroundColor: activeTab === 'ABRECHNUNG' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Abrechnung</button>
-        <button onClick={() => setActiveTab('ZUGANG')} className="btn-primary" style={{ backgroundColor: activeTab === 'ZUGANG' ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>Zugriff</button>
-      </div>
+    <div className="maker-shell">
+      <AdminSidebar user={user} activeTab={activeTab as any} onSelect={tab => setActiveTab(tab)} />
+      <div className="maker-main">
+      <h1>Admin Übersicht</h1>
 
       {activeTab === 'WEBHEIMAT' && <WebheimatAdmin user={user} />}
       {activeTab === 'ABRECHNUNG' && <BillingAdmin user={user} />}
@@ -369,6 +357,7 @@ export default function AdminView() {
           </table>
         </div>
       )}
+      </div>
     </div>
   );
 }
