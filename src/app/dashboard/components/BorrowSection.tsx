@@ -134,8 +134,6 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}${machine.locked ? ' is-locked' : ''}`}
               style={{ '--machine-color': machineColor(machine.categoryName) } as React.CSSProperties}
               aria-disabled={machine.locked}
-              disabled={machine.locked}
-              title={machine.locked ? 'Verriegelt – bitte Einweisung einholen' : undefined}
               onClick={() => { if (machine.locked) return; setForm(f => ({ ...f, suggestionId: machine.id })); setError(''); setSuccess(''); }}
             >
               {machineImage(machine, 'full')}
@@ -144,6 +142,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
               <span className="borrow-machine-price">{priceLabel(machine.categoryName)}</span>
               {machine.locked && <span className="borrow-machine-lock">🔒 Verriegelt</span>}
+              {machine.locked && <span className="borrow-machine-tooltip" role="tooltip">Frage deine Einweisung in diese Maschine an <span className="borrow-machine-tooltip-badge">in Arbeit</span></span>}
             </button>)}
           </div>
         </fieldset>
