@@ -50,7 +50,7 @@ async function authorize(route: string, request: Request, params: Params, body: 
   const read = method === 'GET' || method === 'HEAD';
   const query = new URL(request.url).searchParams;
   const id = params.id;
-  identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset');
+  identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset' || route === '/api/access');
 
   switch (route) {
     case '/api/events': if (!read) admin(user); return;
@@ -100,6 +100,7 @@ async function authorize(route: string, request: Request, params: Params, body: 
     case '/api/bookings': return;
     case '/api/bookings/past': return; // Eigener Filter + Admin-Gesamtsicht im Handler
     case '/api/bookings/reset': if (!read) admin(user); return;
+    case '/api/access': if (!read) admin(user); return;
     case '/api/bookings/[id]': return; // Besitzer/Admin-Regeln im Handler
     case '/api/tasks/[id]':
       if (!read) own(user, exists(await prisma.task.findUnique({ where: { id } })).creatorId);

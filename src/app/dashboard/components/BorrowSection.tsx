@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import WeekCalendar from './WeekCalendar';
 import { isUVCategory, memberRatePerHour } from '@/lib/rates';
 
-type Machine = { id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null };
+type Machine = { id: string; title: string; imageUrl: string | null; inventoryNumber: number | null; categoryName: string | null; locationName: string | null; locked?: boolean };
 type Booking = { id: string; suggestionId: string; userId: string; userName: string; machineTitle: string; inventoryNumber: number | null; startTime: string; endTime: string; note: string | null; status: string };
 
 function formatRange(startTime: string, endTime: string) {
@@ -62,7 +62,7 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
       const data = await response.json();
       setMachines(data.machines || []); setBookings(data.bookings || []);
       setMyActiveCount(data.myActiveCount || 0); setMaxActive(data.maxActive || 2);
-      if (!form.suggestionId && data.machines?.length) setForm(f => ({ ...f, suggestionId: data.machines[0].id }));
+      if (!form.suggestionId && data.machines?.length) setForm(f => ({ ...f, suggestionId: (data.machines.find((m: any) => !m.locked) || data.machines[0]).id }));
     } catch (err: any) {
       setError(err.message || 'Fehler beim Laden.');
     } finally { setLoading(false); }
@@ -131,15 +131,19 @@ export default function BorrowSection({ user }: { user: { id: string; name: stri
               type="button"
               role="radio"
               aria-checked={form.suggestionId === machine.id}
-              className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}`}
+              className={`borrow-machine-card${form.suggestionId === machine.id ? ' is-selected' : ''}${machine.locked ? ' is-locked' : ''}`}
               style={{ '--machine-color': machineColor(machine.categoryName) } as React.CSSProperties}
-              onClick={() => setForm(f => ({ ...f, suggestionId: machine.id }))}
+              aria-disabled={machine.locked}
+              disabled={machine.locked}
+              title={machine.locked ? 'Verriegelt – bitte Einweisung einholen' : undefined}
+              onClick={() => { if (machine.locked) return; setForm(f => ({ ...f, suggestionId: machine.id })); setError(''); setSuccess(''); }}
             >
               {machineImage(machine, 'full')}
               <span className="borrow-machine-cat">{machineLabel(machine.categoryName)}</span>
               <span className="borrow-machine-name"><span className="machine-dot" aria-hidden="true" />{machine.title}</span>
               {machine.inventoryNumber != null && <span className="borrow-machine-inv">INV-{String(machine.inventoryNumber).padStart(4, '0')}</span>}
               <span className="borrow-machine-price">{priceLabel(machine.categoryName)}</span>
+              {machine.locked && <span className="borrow-machine-lock">🔒 Verriegelt</span>}
             </button>)}
           </div>
         </fieldset>

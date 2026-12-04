@@ -33,6 +33,13 @@ async function handleGET() {
   const bookable = (machines as any[]).filter(item => isBookable(item.categoryName));
   const bookableIds = bookable.map(item => item.id);
 
+  const myAccess = session.user.role === 'ADMIN' ? [] : await prisma.machineAccess.findMany({
+    where: { userId: session.user.id, suggestionId: { in: bookableIds } },
+    select: { suggestionId: true },
+  });
+  const myAccessIds = new Set(myAccess.map(a => a.suggestionId));
+  const machinesLocked = new Map(bookable.map(m => [m.id, session.user.role !== 'ADMIN' && !myAccessIds.has(m.id)]));
+
   const active = bookableIds.length
     ? await prisma.booking.findMany({
         where: { suggestionId: { in: bookableIds }, status: 'ACTIVE', endTime: { gt: new Date() } },
@@ -60,7 +67,8 @@ async function handleGET() {
   }));
 
   const myActive = bookings.filter(b => b.userId === session.user.id).length;
-  return NextResponse.json({ machines: bookable, bookings, myActiveCount: myActive, maxActive: MAX_ACTIVE_BOOKINGS_PER_USER });
+  const machinesOut = bookable.map(m => ({ ...m, locked: machinesLocked.get(m.id) ?? false }));
+  return NextResponse.json({ machines: machinesOut, bookings, myActiveCount: myActive, maxActive: MAX_ACTIVE_BOOKINGS_PER_USER });
 }
 
 async function handlePOST(request: Request) {
@@ -89,6 +97,14 @@ async function handlePOST(request: Request) {
   const category = assignment ? await prisma.inventoryCategory.findUnique({ where: { id: assignment.categoryId } }) : null;
   const categoryName = category?.name ?? null;
   if (!isBookable(categoryName)) throw new AccessError(400, 'Dieses Gerät ist nicht über das Buchungssystem buchbar.');
+
+  if (session.user.role !== 'ADMIN') {
+    const access = await prisma.machineAccess.findUnique({
+      where: { userId_suggestionId: { userId: session.user.id, suggestionId: machine.id } },
+      select: { id: true },
+    });
+    if (!access) throw new AccessError(403, 'Kein Zugang zu dieser Maschine – bitte Einweisung einholen.');
+  }
 
   const mine = await prisma.booking.count({
     where: { userId: session.user.id, status: 'ACTIVE', endTime: { gt: new Date() } },

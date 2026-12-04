@@ -10,6 +10,8 @@ try {
     prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "Booking_userId_idx" ON "Booking"("userId")'),
     prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "Booking_status_idx" ON "Booking"("status")'),
   ]);
+  await prisma.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "MachineAccess" ("id" TEXT PRIMARY KEY NOT NULL, "userId" TEXT NOT NULL, "suggestionId" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "MachineAccess_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT "MachineAccess_suggestionId_fkey" FOREIGN KEY ("suggestionId") REFERENCES "EquipmentSuggestion" ("id") ON DELETE CASCADE ON UPDATE CASCADE)');
+  await prisma.$executeRawUnsafe('CREATE UNIQUE INDEX IF NOT EXISTS "MachineAccess_userId_suggestionId_key" ON "MachineAccess"("userId", "suggestionId")');
   const info = await prisma.$queryRawUnsafe('PRAGMA table_info("Booking")');
   const cols = new Set(info.map(r => r.name));
   const additions = [
