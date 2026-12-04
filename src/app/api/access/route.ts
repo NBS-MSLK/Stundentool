@@ -43,7 +43,6 @@ async function handlePOST(request: Request) {
 
   const member = await prisma.user.findUnique({ where: { id: body.userId }, select: { id: true, name: true, role: true } });
   if (!member) throw new AccessError(404, 'Mitglied nicht gefunden.');
-  if (member.role === 'ADMIN') throw new AccessError(400, 'Admins haben automatisch Zugriff auf alle Maschinen.');
   const machine = await prisma.equipmentSuggestion.findUnique({ where: { id: body.suggestionId }, select: { id: true, title: true } });
   if (!machine) throw new AccessError(404, 'Gerät nicht gefunden.');
 

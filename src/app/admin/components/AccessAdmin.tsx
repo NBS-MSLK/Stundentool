@@ -72,7 +72,7 @@ export default function AccessAdmin({ user }: { user: any }) {
   return <div className="access-admin">
     <span className="maker-eyebrow">Zugriff</span>
     <h2>Maschinenzugriff</h2>
-    <p className="borrow-hint">Nur Mitglieder mit freigeschalteter Maschine sehen sie als buchbar. Admins haben automatisch Zugriff auf alles.</p>
+    <p className="borrow-hint">Nur Mitglieder mit freigeschalteter Maschine sehen sie als buchbar. Das gilt auch für Admins — wer Einweisung hat, freischaltet sich selbst hier.</p>
     {error && <p className="borrow-error" role="alert">{error}</p>}
     {notice && <p className="borrow-success">{notice}</p>}
     {!machines.length ? <p className="borrow-hint">Keine buchbaren Maschinen vorhanden.</p> : (
@@ -96,11 +96,8 @@ export default function AccessAdmin({ user }: { user: any }) {
                   aria-pressed={m.id === selectedId}
                 >
                   <span className="access-member-name">{m.name}</span>
-                  {m.role === 'ADMIN' ? (
-                    <span className="access-member-count">Admin</span>
-                  ) : (
-                    <span className="access-member-count">{grantedCount(m.id)}/{machines.length}</span>
-                  )}
+                  {m.role === 'ADMIN' && <span className="access-member-role">Admin</span>}
+                  <span className="access-member-count">{grantedCount(m.id)}/{machines.length}</span>
                 </button>
               </li>
             ))}
@@ -112,18 +109,13 @@ export default function AccessAdmin({ user }: { user: any }) {
             <>
               <div className="access-panel-head">
                 <h3>{selected.name}</h3>
-                <span className="access-panel-count">
-                  {selected.role === 'ADMIN'
-                    ? 'Admin — automatisch auf alle Maschinen'
-                    : `${grantedCount(selected.id)} von ${machines.length} freigeschaltet`}
-                </span>
+                <span className="access-panel-count">{grantedCount(selected.id)} von {machines.length} freigeschaltet</span>
               </div>
               <ul className="access-machine-list">
                 {machines.map(machine => {
                   const key = `${selected.id}|${machine.id}`;
                   const has = accessSet.has(key);
                   const busy = busyKey === key;
-                  const isAdmin = selected.role === 'ADMIN';
                   return (
                     <li key={machine.id} className="access-machine-row">
                       <span className="access-machine-info">
@@ -132,12 +124,12 @@ export default function AccessAdmin({ user }: { user: any }) {
                       </span>
                       <button
                         type="button"
-                        className={`access-toggle${has || isAdmin ? ' is-on' : ''}`}
-                        disabled={busy || isAdmin}
-                        aria-pressed={has || isAdmin}
-                        title={isAdmin ? `${selected.name} — Admin, automatisch Zugriff` : `${selected.name} ↔ ${machine.title}`}
-                        onClick={isAdmin ? undefined : () => toggle(selected, machine)}
-                      >{busy ? '…' : (isAdmin ? '✓ Automatisch' : (has ? '✓ Freigeschaltet' : '🔒 Gesperrt'))}</button>
+                        className={`access-toggle${has ? ' is-on' : ''}`}
+                        disabled={busy}
+                        aria-pressed={has}
+                        title={`${selected.name} ↔ ${machine.title}`}
+                        onClick={() => toggle(selected, machine)}
+                      >{busy ? '…' : (has ? '✓ Freigeschaltet' : '🔒 Gesperrt')}</button>
                     </li>
                   );
                 })}
