@@ -170,8 +170,7 @@ export default function BillingAdmin({ user }: { user: any }) {
                   <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
                     <button
                       type="button"
-                      className="btn-primary"
-                      style={{ whiteSpace: 'nowrap' }}
+                      className="btn-primary-sm"
                       disabled={busyId === userId || r.unbilledCount === 0}
                       onClick={() => markBilled(userId)}
                     >
@@ -243,7 +242,7 @@ export default function BillingAdmin({ user }: { user: any }) {
                       <input type="text" className="input-field" maxLength={500} value={editNote} onChange={e => setEditNote(e.target.value)} />
                     </label>
                     <div className="past-edit-actions">
-                      <button type="button" className="btn-primary" disabled={busyId === entry.id} onClick={() => saveEdit(entry)}>
+                      <button type="button" className="btn-primary-sm" disabled={busyId === entry.id} onClick={() => saveEdit(entry)}>
                         {busyId === entry.id ? 'Speichern …' : 'Speichern'}
                       </button>
                       <button type="button" className="btn-secondary" disabled={busyId === entry.id} onClick={() => setEditingId(null)}>Abbrechen</button>
@@ -259,7 +258,7 @@ export default function BillingAdmin({ user }: { user: any }) {
                         {entry.billedAt ? 'Wieder offen' : 'Abrechnen'}
                       </button>
                     )}
-                    <button type="button" className="btn-danger" disabled={busyId === entry.id} onClick={() => deleteEntry(entry)}>Löschen</button>
+                    <button type="button" className="btn-danger-sm" disabled={busyId === entry.id} onClick={() => deleteEntry(entry)}>Löschen</button>
                   </div>
                 )}
               </div>

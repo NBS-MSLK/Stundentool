@@ -193,6 +193,84 @@ input {
 
 }
 
+.btn-primary-sm {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  background-color: var(--accent-primary);
+
+  color: white;
+
+  padding: 6px 14px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+}
+
+.btn-primary-sm:hover:not(:disabled) {
+
+  background-color: var(--accent-primary-hover);
+
+}
+
+.btn-primary-sm:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+}
+
+.btn-danger-sm {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  background: rgba(239, 68, 68, 0.12);
+
+  color: #f0a5a5;
+
+  border: 1px solid rgba(239, 68, 68, 0.4);
+
+  border-radius: 8px;
+
+  padding: 6px 14px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+}
+
+.btn-danger-sm:hover:not(:disabled) {
+
+  background: rgba(239, 68, 68, 0.28);
+
+  color: white;
+
+}
+
+.btn-danger-sm:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+}
+
 
 .btn-success {
 
