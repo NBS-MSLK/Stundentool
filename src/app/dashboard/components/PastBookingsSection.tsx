@@ -126,11 +126,11 @@ export default function PastBookingsSection({ user }: { user: { id: string; name
                         <span className="past-machine">{e.machineTitle}</span>
                         {isAdmin && <span className="past-user">{e.userName}</span>}
                       </div>
-                      <div className="past-entry-cost">{e.status === 'CANCELLED' ? <em>storniert</em> : fmtEuro(e.cost)}</div>
+                      <div className="past-entry-cost">{e.status === 'CANCELLED' ? <em>storniert</em> : e.isUV && e.inkMl == null ? <em>Tinte fehlt</em> : fmtEuro(e.cost)}</div>
                     </div>
                     <div className="past-entry-meta">
                       {fmtDateTime(e.startTime)} → {fmtDateTime(e.actualEndTime || e.endTime)} · {e.minutes} Min
-                      {e.isUV && e.inkMl != null ? ` · ${e.inkMl} ml Tinte` : ''}
+                      {e.isUV ? (e.inkMl != null ? ` · ${e.inkMl} ml Tinte` : ' · Tinte nicht gemeldet') : ''}
                       {e.status === 'CANCELLED' ? ' · storniert' : e.billedAt ? ` · abgerechnet ${new Date(e.billedAt).toLocaleDateString('de-DE')}` : ' · offen'}
                       {e.actualEndTime ? ' · korrigiert' : ''}
                     </div>
