@@ -11,7 +11,8 @@
     "test:security": "node --test tests/password.test.mjs tests/security.test.mjs",
     "db:inventory": "node scripts/prepare-inventory.mjs",
     "db:forum": "node scripts/prepare-forum.mjs",
-    "test:forum": "node --test tests/forum.test.cjs"
+    "test:forum": "node --test tests/forum.test.cjs",
+    "test:backup": "node --test tests/backup.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
