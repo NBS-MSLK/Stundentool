@@ -20,19 +20,23 @@ mit gesichert.
 ## Zugriffsabsicherung
 
 - Absicherung über ein Bearer-Token aus der Railway-Variable `BACKUP_TOKEN`
-  (64 Hex-Zeichen), nicht über eine Session — der Cron-Job kann sich nicht einloggen.
+  (32 Hex-Zeichen, 128 Bit), nicht über eine Session — der Cron-Job kann sich
+  nicht einloggen.
 - Ohne gesetzte Variable ist der Endpoint deaktiviert und antwortet mit 404
   (fail-closed). Falsche oder fehlende Token: 401.
 - Der Token steht lokal in `~/.config/makerspace/stundentool-backup-token`
-  (chmod 600) und wird nie im Repo oder in der Chat-Historie gespeichert.
+  (chmod 600) und liegt nie im Repo.
 
 ## Mac-Seite
 
 - Skript: `~/makerspace-backups/fetch-backup.sh`
 - Konfiguration: `~/makerspace-backups/config.env` (Railway-URL des Stundentool)
-- Zeitplan: launchd-Agent `com.makerspace.stundentool-backup`, täglich 04:17
-  (`~/Library/LaunchAgents/com.makerspace.stundentool-backup.plist`); verpasste
-  Läufe holt launchd beim Aufwachen nach.
+- Zeitplan: Hermes-Cronjob `Stundentool-Nachtsicherung` (ID `02621e71cef6`),
+  täglich 04:17 (Europe/Berlin), ohne LLM (`no_agent`): er führt
+  `~/.hermes/scripts/stundentool-backup.sh` aus, das wiederum das Fetch-Skript
+  aufruft. Verpasste Läufe (Rechner aus) werden einmal nachgeholt.
+- Fehlermeldung: bei Erfolg bleibt der Lauf stumm; bei Fehlern geht eine
+  `FEHLER …`-Nachricht an alle verbundenen Home-Kanäle (z. B. WhatsApp).
 - Ablage: `~/makerspace-backups/stundentool-JJJJ-MM-TT_UUUU.tar.gz`, Protokoll
   in `~/makerspace-backups/backup.log`.
 - Jedes Archiv wird vor der Ablage geprüft: gzip-Integrität, tar-Liste,
@@ -51,8 +55,10 @@ regelmäßig den Ordner auf ein zweites physisches Gerät.
    danach neu deployen.
 2. `~/makerspace-backups/config.env`: `BACKUP_URL` auf die Railway-URL setzen
    (ohne trailing slash).
-3. Agent laden:
-   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.makerspace.stundentool-backup.plist`
+3. Hermes-Cronjob `Stundentool-Nachtsicherung` anlegen (täglich 04:17,
+   Europe/Berlin, `no_agent`, Skript `stundentool-backup.sh` aus
+   `~/.hermes/scripts/`); der Wrapper ruft `~/makerspace-backups/fetch-backup.sh`
+   auf.
 4. Ersten Lauf manuell auslösen und Ergebnis prüfen:
    `~/makerspace-backups/fetch-backup.sh && tail ~/makerspace-backups/backup.log`
 
