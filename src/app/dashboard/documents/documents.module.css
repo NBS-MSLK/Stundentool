@@ -1,0 +1,27 @@
+.shell{max-width:1500px;margin:auto;padding:24px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.header h1{margin:4px 0 0}
+.muted{color:var(--text-secondary);font-size:.9rem}
+.card{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{margin-bottom:8px;font-size:1.15rem}
+.cardHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badge{background:rgba(var(--accent-primary-rgb),.08);border:1px solid var(--border-color);color:var(--accent-primary);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{padding:7px 12px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;font:inherit;font-size:.9rem}
+.filters .chipActive{background:var(--accent-primary);border-color:var(--accent-primary);color:#fff}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:5px}
+.form input,.form textarea,.form select{width:100%;padding:10px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-primary);color:var(--text-primary);font:inherit}
+.form textarea{min-height:90px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.shell button,.action{padding:9px 14px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;font:inherit}
+.shell button:disabled{opacity:.5;cursor:wait}
+.action{text-decoration:none}
+.primary{background:var(--accent-primary)!important;color:white!important}
+.dangerAction{color:var(--danger)}
+.error{color:var(--danger);padding:12px 0}
+.description{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.main{min-width:0}
+.layout{container-type:inline-size}
+@media(max-width:800px){.shell{padding:16px}.header h1{font-size:1.7rem}}
+@media(max-width:650px){.layout :global(.maker-sidebar){position:sticky;top:0;z-index:10}}

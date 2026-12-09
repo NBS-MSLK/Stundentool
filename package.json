@@ -3,7 +3,7 @@
   "version": "0.2.1",
   "private": true,
   "scripts": {
-    "dev": "node scripts/prepare-inventory.mjs && node scripts/prepare-tabletop.mjs && node scripts/prepare-forum.mjs && node scripts/prepare-events.mjs && node scripts/prepare-bookings.mjs && next dev",
+    "dev": "node scripts/prepare-inventory.mjs && node scripts/prepare-tabletop.mjs && node scripts/prepare-forum.mjs && node scripts/prepare-documents.mjs && node scripts/prepare-events.mjs && node scripts/prepare-bookings.mjs && next dev",
     "build": "prisma generate && next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint",
@@ -11,7 +11,9 @@
     "test:security": "node --test tests/password.test.mjs tests/security.test.mjs",
     "db:inventory": "node scripts/prepare-inventory.mjs",
     "db:forum": "node scripts/prepare-forum.mjs",
+    "db:documents": "node scripts/prepare-documents.mjs",
     "test:forum": "node --test tests/forum.test.cjs",
+    "test:documents": "node --test tests/documents.test.cjs",
     "test:backup": "node --test tests/backup.test.mjs"
   },
   "dependencies": {

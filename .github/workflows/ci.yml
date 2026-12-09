@@ -29,6 +29,8 @@ jobs:
 
       - name: Forum tests
         run: npm run test:forum
+      - name: Document tests
+        run: npm run test:documents
 
       - name: Backup tests
         run: npm run test:backup

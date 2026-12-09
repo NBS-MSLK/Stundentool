@@ -12,7 +12,7 @@ Der Endpoint `GET /api/backup` liefert ein tar.gz mit:
 |---|---|
 | `database.sqlite` | konsistenter Snapshot per `VACUUM INTO` (läuft trotz laufender Schreibvorgänge, vereinigt die WAL zurück) |
 | `manifest.json` | Zeitstempel, App-Version, Größen und Zählungen |
-| `uploads/…` | die Forum-PDFe aus dem Upload-Verzeichnis (`FORUM_UPLOAD_DIR` bzw. neben der DB) |
+| `uploads/…` | die Forum-PDFe und die Dokument-PDFe (Unterordner `documents/`) aus dem Upload-Verzeichnis (`FORUM_UPLOAD_DIR` bzw. neben der DB) |
 
 News-Bilder liegen als Daten-URLs in der Datenbank und sind damit automatisch
 mit gesichert.
@@ -70,8 +70,8 @@ regelmäßig den Ordner auf ein zweites physisches Gerät.
    muss `ok` liefern; `manifest.json` nennt Zeitpunkt und Größen.
 3. Inbetriebnahme (aktuell manuell, Automatisierung folgt):
    - Neues Railway-Volume/Service aufsetzen, `DATABASE_URL` dorthin zeigen,
-   - `database.sqlite` als Datenbankdatei übernehmen, `uploads/` nach
-     `FORUM_UPLOAD_DIR` kopieren,
+   - `database.sqlite` als Datenbankdatei übernehmen, `uploads/` (enthält auch
+     `documents/` mit den Dokument-PDFs) nach `FORUM_UPLOAD_DIR` kopieren,
    - deployen und Anmeldung, Buchungen und Forum stichprobenartig prüfen.
 
 ## Token rotieren

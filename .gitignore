@@ -65,6 +65,9 @@ Ausstattung/
 
 /uploads/
 
+# Laufzeit-Uploads (Forum + Dokumente) liegen neben der SQLite-DB, nie in Git
+/prisma/forum-uploads/
+
 # Local verification artifacts
 /.next-forum-*/
 /.next-security-*/

@@ -65,6 +65,10 @@ async function authorize(route: string, request: Request, params: Params, body: 
       if (comment.hiddenAt) throw new AccessError(409, 'Beitrag wurde entfernt.');
       return;
     }
+    // Documents: all members may read; admins manage uploads, replacements and deletions.
+    case '/api/documents': if (!read) admin(user); return;
+    case '/api/documents/[id]': if (!read) admin(user); return;
+    case '/api/documents/[id]/pdf': return;
     case '/api/inventory': if (!read) admin(user); return;
     case '/api/inventory/categories': admin(user); return;
     case '/api/inventory/locations': admin(user); return;
@@ -161,7 +165,7 @@ export function secureRoute<R extends Request, C>(route: string, handler: (reque
       if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
       checkOrigin(request);
       let body: Body = {};
-      const multipart = ((route === '/api/forum' && request.method === 'POST') || (route === '/api/forum/[id]' && request.method === 'PUT')) && request.headers.get('content-type')?.startsWith('multipart/form-data');
+      const multipart = ((route === '/api/forum' && request.method === 'POST') || (route === '/api/forum/[id]' && request.method === 'PUT') || (route === '/api/documents' && request.method === 'POST') || (route === '/api/documents/[id]' && request.method === 'PUT')) && request.headers.get('content-type')?.startsWith('multipart/form-data');
       if (multipart) {
         if (session.user.role !== 'ADMIN') deny();
       }
