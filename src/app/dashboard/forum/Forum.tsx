@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import s from './forum.module.css';
 type User={id:string;name:string;role:string};
 type Comment={id:string;userId:string|null;parentId:string|null;content:string;reference:string|null;hiddenAt:string|null;createdAt:string;updatedAt:string;user:{name:string}|null};
-type Topic={id:string;title:string;description:string;pdfName:string|null;pdfVersion?:string|null;hasPdf?:boolean;comments?:Comment[];_count?:{comments:number}};
+type Topic={id:string;title:string;description:string;pdfName:string|null;pdfVersion?:string|null;hasPdf?:boolean;comments?:Comment[];_count?:{comments:number};author?:{name:string}|null;createdAt:string;views?:number};
 type TopicAction = 'create' | 'edit' | 'replace-pdf';
 const topicActionLabels: Record<TopicAction, string> = {
  create: 'Neues Thema',
@@ -143,10 +143,22 @@ export default function Forum({id}:{id?:string}){
    </section>}
    {!id && !loading && <>
     {topics.length === 0 && <section className={s.card}>Noch keine Themen. Admins können hier das erste Thema anlegen.</section>}
-    {topics.map(t => <Link key={t.id} href={'/dashboard/forum/' + t.id} className={s.card + ' ' + s.topicLink}>
-     <h2>{t.title}</h2><p>{t.description.slice(0, 200)}</p>
-     <p className={s.muted}>{t.pdfName ? 'PDF · ' : ''}{t._count?.comments || 0} Kommentare</p>
-    </Link>)}
+    {topics.length > 0 && <section className={s.topicTable}>
+     <div className={s.topicGrid + ' ' + s.topicHead} aria-hidden="true">
+      <span>Thema / Ersteller</span><span>Kommentare</span><span>Aufrufe</span><span>Letzter Beitrag</span>
+     </div>
+     {topics.map(t => {const count=t._count?.comments || 0; const last=t.comments?.[0]; return <Link key={t.id} href={'/dashboard/forum/' + t.id} className={s.topicGrid + ' ' + s.topicItem}>
+      <span className={s.topicMain}>
+       <span className={s.topicTitle}>{t.title}{t.pdfName && <span className={s.pdfBadge}>PDF</span>}</span>
+       <span className={s.topicStarter}>Gestartet von {t.author?.name || 'Gelöschtem Mitglied'}, {new Date(t.createdAt).toLocaleDateString('de-DE')}</span>
+      </span>
+      <span className={s.topicCount}>{count}</span>
+      <span className={s.topicViews}>{t.views || 0}</span>
+      <span className={s.topicLast}>
+       {last ? <><span className={s.topicLastAuthor}>{last.user?.name || 'Gelöschtes Mitglied'}</span><span>{new Date(last.createdAt).toLocaleDateString('de-DE')}</span></> : <span className={s.topicStarter}>Noch keine Beiträge</span>}
+      </span>
+     </Link>;})}
+    </section>}
    </>}
    {topic && <>
     <p className={s.description}>{topic.description}</p>

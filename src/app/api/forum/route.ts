@@ -21,7 +21,7 @@ export const GET = secureRoute("/api/forum", async (request: Request) => {
   }).sort((a,b)=>b.lastActivityAt.getTime()-a.lastActivityAt.getTime() || a.id.localeCompare(b.id)).slice(0,3);
   return Response.json({topics});
  }
- const topics = await prisma.forumTopic.findMany({orderBy: {createdAt:'desc'}, select:{id:true,title:true,description:true,pdfName:true,createdAt:true,_count:{select:{comments:{where:{hiddenAt:null}}}}}});
+ const topics = await prisma.forumTopic.findMany({orderBy: {createdAt:'desc'}, select:{id:true,title:true,description:true,pdfName:true,createdAt:true,views:true,author:{select:{name:true}},_count:{select:{comments:{where:{hiddenAt:null}}}},comments:{where:{hiddenAt:null},orderBy:[{createdAt:'desc'},{id:'asc'}],take:1,select:{id:true,createdAt:true,user:{select:{name:true}}}}}});
  return Response.json({topics});
 });
 export const POST = secureRoute("/api/forum", async (request: Request) => {

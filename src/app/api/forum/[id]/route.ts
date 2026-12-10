@@ -21,6 +21,7 @@ async function deletePdf(pdfKey: string | null) {
 export const GET=secureRoute("/api/forum/[id]",async (_request:Request,context:Context)=>{
  const {id}=await context.params; const topic=await prisma.forumTopic.findUnique({where:{id},include:{comments:{orderBy:{createdAt:'asc'},include:{user:{select:{name:true}}}}}});
  if(!topic) throw new AccessError(404,'Thema nicht gefunden.');
+ await prisma.forumTopic.update({where:{id},data:{views:{increment:1}}});
  const {pdfKey,...safe}=topic;
  const pdfVersion = pdfKey ? createHash('sha256').update(pdfKey).digest('hex').slice(0, 16) : null;
  return Response.json({topic:{...safe,hasPdf:!!pdfKey,pdfVersion,comments:topic.comments.map(c=>({...c,content:c.hiddenAt?'':c.content,reference:c.hiddenAt?null:c.reference}))}});
