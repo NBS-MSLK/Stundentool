@@ -16,9 +16,14 @@ import { randomUUID } from 'node:crypto';
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 }
+// bewusst öffentliche Endpoints: liefern ausschließlich anonymisierte Daten ohne
+// Personenbezug (z. B. Geräte-Verfügbarkeit für die öffentliche Website) und
+// nutzen daher absichtlich KEIN secureRoute. Neue Routen gehören hier NICHT rein.
+const PUBLIC_ROUTES = new Set([path.join('src', 'app', 'api', 'booking-status', 'route.ts')]);
+
 const routes = files('src/app/api').filter(f => f.endsWith('route.ts') && !f.endsWith(path.join('auth', 'route.ts'))).flatMap(file => {
   const code = fs.readFileSync(file, 'utf8');
-  assert(!/export async function (GET|POST|PUT|DELETE)/.test(code), `${file} has an unprotected handler`);
+  if (!PUBLIC_ROUTES.has(file)) assert(!/export async function (GET|POST|PUT|DELETE)/.test(code), `${file} has an unprotected handler`);
   return [...code.matchAll(/export const (GET|POST|PUT|DELETE) = secureRoute\("([^"]+)"/g)].map(([, method, route]) => ({ method, route }));
 });
 
@@ -259,6 +264,34 @@ test('session and API access integration', { timeout: 300000 }, async t => {
         const response = await request(url, { method });
         assert.equal(response.status, 401, `${method} ${route}: ${await response.text()}`);
       }
+    });
+    await t.test('public booking-status endpoint stays anonymized without a session', async () => {
+      const categoryName = '3D-Drucker';
+      const inventoryCategory = await prisma.inventoryCategory.upsert({ where: { name: categoryName }, update: {}, create: { name: categoryName } });
+      const machine = await prisma.equipmentSuggestion.create({ data: { categoryId: category.id, title: 'Öffentlicher Testdrucker', creatorId: bob.id, creatorName: bob.name, status: 'PURCHASED' } });
+      await prisma.inventoryAssignment.create({ data: { suggestionId: machine.id, categoryId: inventoryCategory.id } });
+      const note = 'Geheimnis: Alice hat den Drucker blockiert';
+      const booking = await prisma.booking.create({ data: { suggestionId: machine.id, userId: alice.id, startTime: new Date(Date.now() - 3600000), endTime: new Date(Date.now() + 3600000), note, status: 'ACTIVE' } });
+
+      const response = await request('/api/booking-status');
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('access-control-allow-origin'), '*');
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const preflight = await request('/api/booking-status', { method: 'OPTIONS' });
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get('access-control-allow-methods'), 'GET, OPTIONS');
+
+      const payload = await response.json();
+      const shown = payload.machines.find(item => item.id === machine.id);
+      assert.ok(shown, 'bookable machine missing in public status');
+      assert.equal(shown.category, categoryName);
+      assert.equal(shown.status, 'BELEGT');
+      assert.ok(shown.busyUntil);
+      assert.equal(shown.next, null);
+
+      const encoded = JSON.stringify(payload);
+      for (const leak of [alice.name, bob.name, alice.id, bob.id, booking.id, note, named.name]) assert(!encoded.includes(leak), `public status leaks personal data: ${leak}`);
+      assert(!/"userId"\s*:/.test(encoded), 'public status leaks a userId field');
     });
     await t.test('fake sessions, empty passwords and name-based privilege escalation are rejected', async () => {
       assert.equal((await request('/api/users', { cookie: 'stundentool_session=' + 'a'.repeat(64) })).status, 401);
