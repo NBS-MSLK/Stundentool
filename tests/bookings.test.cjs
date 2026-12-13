@@ -39,6 +39,10 @@ test('booking handlers: permission, validation, limits, conflicts and cancellati
  await prisma.inventoryAssignment.create({data:{suggestionId:purchased.id,categoryId:category.id}});
  await prisma.inventoryAssignment.create({data:{suggestionId:other.id,categoryId:otherCategory.id}});
  await prisma.inventoryNumber.create({data:{suggestionId:purchased.id}});
+ // Seit "Einweisungspflicht" (93594b0) verlangt die Route einen Maschinenzugang
+ // pro buchendem Nutzer – alice bucht, bob triggert den Konflikt-Check.
+ await prisma.machineAccess.create({data:{userId:'alice',suggestionId:purchased.id}});
+ await prisma.machineAccess.create({data:{userId:'bob',suggestionId:purchased.id}});
  const routes=require('../src/app/api/bookings/route.ts');
  async function call(handler,who,{body,method='GET'}={}){
   token=who?tokens[who]:undefined;
