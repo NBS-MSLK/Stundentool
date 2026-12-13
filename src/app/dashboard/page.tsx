@@ -12,6 +12,7 @@ import InventorySection from './components/InventorySection';
 import BorrowSection from './components/BorrowSection';
 import PastBookingsSection from './components/PastBookingsSection';
 import EquipmentSection from './components/EquipmentSection';
+import SectionHero from './components/SectionHero';
 
 type User = { id: string, name: string, role: string };
 type TimeEntry = { 
@@ -169,6 +170,7 @@ export default function Dashboard() {
   const monthHours = entries.filter(entry => { const date = new Date(entry.startTime); const now = new Date(); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).reduce((sum, entry) => sum + Math.max(1, Math.ceil((new Date(entry.endTime!).getTime() - new Date(entry.startTime).getTime()) / 3600000)), 0);
   const tabs = [{id: 'WEBHEIMAT', label: 'Start', icon: 'grid'}, {id: 'STUNDEN', label: 'Stunden', icon: 'clock'}, {id: 'TASKS', label: 'Aufgaben', icon: 'tasks'}, {id: 'EQUIPMENT', label: 'Anschaffungen', icon: 'money'}, {id: 'INVENTORY', label: 'Ausstattung', icon: 'box'}, {id: 'BORROW', label: 'Buchen', icon: 'calendar'}, {id: 'LEADER', label: 'LEADER-Förderung', icon: 'money'}] as const;
   const currentLabel = tabs.find(tab => tab.id === activeTab)!.label;
+  const heroImages: Record<string, string> = { WEBHEIMAT: '/dashboard/heroes/start.jpg', STUNDEN: '/dashboard/heroes/stunden.jpg', TASKS: '/dashboard/heroes/aufgaben.jpg', EQUIPMENT: '/dashboard/heroes/anschaffungen.jpg', INVENTORY: '/dashboard/heroes/ausstattung.jpg', BORROW: '/dashboard/heroes/buchen.jpg', LEADER: '/dashboard/heroes/uebersicht.jpg' };
   const showHours = activeTab === 'STUNDEN';
   const projectHours = stats.hardcodedBaseHours + stats.systemActiveHours;
   const percentage = stats.totalGoalHours > 0 ? Math.min(100, Math.max(0, projectHours / stats.totalGoalHours * 100)) : 0;
@@ -184,7 +186,7 @@ export default function Dashboard() {
       <main className="maker-main">
         <header className="maker-top"><span className="maker-eyebrow">MakerSpace Lübbecke / {currentLabel}</span><div className="maker-account">{user.role === 'ADMIN' && <Link href="/admin">Admin</Link>}<Link href="/dashboard/password">Einstellungen</Link><button onClick={async () => { const response = await fetch('/api/auth', { method: 'DELETE' }); if (!response.ok) { setError('Abmeldung fehlgeschlagen.'); return; } localStorage.removeItem('user'); router.replace('/'); }}>Abmelden</button></div></header>
         {activeTab === 'WEBHEIMAT' && <Headlines />}
-        <div className="maker-greeting"><div><h1>{activeTab === 'WEBHEIMAT' ? 'Moin ' + user.name.split(' ')[0] + '. Schön, dass du da bist.' : currentLabel}</h1><p>{activeTab === 'WEBHEIMAT' ? 'Neuigkeiten und die nächsten Treffen aus deinem Makerspace.' : activeTab === 'TASKS' ? 'Finde eine Aufgabe, die zu dir passt.' : activeTab === 'EQUIPMENT' ? 'Gestalte mit, was unsere Werkstatt möglich macht.' : activeTab === 'INVENTORY' ? 'Finde ein Gerät, buche eine Zeit, und sieh sofort, ob es frei ist.' : activeTab === 'BORROW' ? 'Buche ein Gerät – maximal 2 Wochen im Voraus.' : 'Dein Einsatz macht den Unterschied.'}</p></div><>{showHours && <Link href="/dashboard/new" className="maker-button secondary">＋ Stunden nachtragen</Link>}</></div>
+        <SectionHero image={heroImages[activeTab]} title={activeTab === 'WEBHEIMAT' ? 'Moin ' + user.name.split(' ')[0] + '. Schön, dass du da bist.' : currentLabel} subtitle={activeTab === 'WEBHEIMAT' ? 'Neuigkeiten und die nächsten Treffen aus deinem Makerspace.' : activeTab === 'TASKS' ? 'Finde eine Aufgabe, die zu dir passt.' : activeTab === 'EQUIPMENT' ? 'Gestalte mit, was unsere Werkstatt möglich macht.' : activeTab === 'INVENTORY' ? 'Finde ein Gerät, buche eine Zeit, und sieh sofort, ob es frei ist.' : activeTab === 'BORROW' ? 'Buche ein Gerät – maximal 2 Wochen im Voraus.' : 'Dein Einsatz macht den Unterschied.'} action={showHours ? <Link href="/dashboard/new">＋ Stunden nachtragen</Link> : undefined} />
         {error && <div role="alert" className="maker-error">{error}</div>}
         {activeTab === 'WEBHEIMAT' && <Webheimat user={user} />}
         {activeTab === 'STUNDEN' && hoursContent}

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { TROPHIES } from '@/lib/trophies';
+import SectionHero from '../components/SectionHero';
 
 type HighscoreEntry = { id: string, name: string, hours: number };
 
@@ -65,10 +66,7 @@ export default function HighscorePage() {
 
   return (
     <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 600 }}>Highscore</h1>
-        <Link href="/dashboard" className="btn-primary" style={{ backgroundColor: 'var(--text-secondary)' }}>Zurück zum Dashboard</Link>
-      </div>
+      <SectionHero image="/dashboard/heroes/highscore.jpg" badge="MAKERSPACE LÜBBECKE" title="Highscore" subtitle="Unsere gemeinsamen Erfolge, Trophäen und Meilensteine." action={<Link href="/dashboard">Zurück zum Dashboard</Link>} />
 
       <div className="glass-card" style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '1rem' }}>Meine Auszeichnungen & Meilensteine</h2>

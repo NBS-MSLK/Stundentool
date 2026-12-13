@@ -3,6 +3,7 @@ import {useEffect,useState,FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import s from './forum.module.css';
+import SectionHero from '../components/SectionHero';
 type User={id:string;name:string;role:string};
 type Comment={id:string;userId:string|null;parentId:string|null;content:string;reference:string|null;hiddenAt:string|null;createdAt:string;updatedAt:string;user:{name:string}|null};
 type Topic={id:string;title:string;description:string;pdfName:string|null;pdfVersion?:string|null;hasPdf?:boolean;comments?:Comment[];_count?:{comments:number};author?:{name:string}|null;createdAt:string;views?:number};
@@ -108,10 +109,11 @@ export default function Forum({id}:{id?:string}){
   : ['create'];
  return (
   <main className={s.shell}>
+   <SectionHero image="/dashboard/heroes/forum.jpg" badge="MAKERSPACE LÜBBECKE" title="Forum" subtitle="Ankündigungen und Diskussionen – hier bleibt der MakerSpace auf dem Laufenden." />
    <header className={s.header}>
     <div>
      <Link href={id ? '/dashboard/forum' : '/dashboard'}>← {id ? 'Alle Themen' : 'Dashboard'}</Link>
-     <h1>{topic?.title || 'Forum'}</h1>
+     {id && topic && <h1>{topic.title}</h1>}
     </div>
     {user?.role === 'ADMIN' && <div className={s.actions}>
      {actions.map(action => <button key={action} type="button" disabled={busy} aria-expanded={topicAction === action} onClick={() => openTopicForm(action)}>{topicActionLabels[action]}</button>)}

@@ -3,6 +3,7 @@ import {useEffect,useState,FormEvent} from 'react';
 import Link from 'next/link';
 import s from './documents.module.css';
 import {DOCUMENT_CATEGORIES,DOCUMENT_CATEGORY_LABELS,type DocumentCategory} from '@/lib/document-categories';
+import SectionHero from '../components/SectionHero';
 type User={id:string;name:string;role:string};
 type DocEntry={id:string;title:string;category:DocumentCategory;description:string;pdfName:string;createdAt:string;updatedAt:string;authorName:string};
 type DocAction='create'|'edit'|'replace-pdf';
@@ -99,10 +100,10 @@ export default function Documents(){
  const countOf=(option:'ALLE'|DocumentCategory)=>option==='ALLE'?documents.length:documents.filter(doc=>doc.category===option).length;
  return (
   <main className={s.shell}>
+   <SectionHero image="/dashboard/heroes/dokumente.jpg" badge="MAKERSPACE LÜBBECKE" title="Dokumente" subtitle="Wichtige Unterlagen für unseren MakerSpace – übersichtlich sortiert und jederzeit verfügbar." />
    <header className={s.header}>
     <div>
      <Link href="/dashboard">← Dashboard</Link>
-     <h1>Dokumente</h1>
     </div>
     {isAdmin&&!docAction&&<div className={s.actions}><button type="button" onClick={()=>openAction('create')}>Neues Dokument</button></div>}
    </header>
