@@ -1,0 +1,108 @@
+/* Gemeinsam für den Vorstandsbereich: Hero pro Bereich, Karten, Formulare.
+   Farben als Theme-Variablen, damit Hell/Dunkel (html[data-theme="dark"]) funktionieren. */
+
+.hero {
+ position: relative;
+ border-radius: 18px;
+ padding: 38px 34px;
+ color: #fff;
+ overflow: hidden;
+ background-size: cover;
+ background-position: center;
+ margin-bottom: 22px;
+ box-shadow: 0 6px 24px rgba(20, 16, 40, 0.18);
+}
+.hero h1 { font-size: 1.85rem; margin: 0.3em 0 0.2em; letter-spacing: 0.01em; color: #fff; }
+.hero p { margin: 0; opacity: 0.94; max-width: 64ch; line-height: 1.5; color: #fff; }
+.heroEyebrow {
+ display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em;
+ text-transform: uppercase; color: rgba(255, 255, 255, 0.85);
+ border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 999px; padding: 3px 12px;
+}
+
+/* Akzentfarbe pro Bereich — auch ohne Foto immer als Farbverlauf sichtbar. */
+.hero--foerder { background-image: linear-gradient(115deg, #0d3b40 0%, #14666e 60%, #4dbdcb 130%); }
+.hero--projekte { background-image: linear-gradient(115deg, #4a2c05 0%, #8a5410 60%, #ffa632 130%); }
+.hero--veranstaltungen { background-image: linear-gradient(115deg, #4a0d24 0%, #8a1c46 60%, #e93270 130%); }
+.hero--workshops { background-image: linear-gradient(115deg, #1d1340 0%, #392776 60%, #6d54c9 130%); }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.card {
+ background: var(--glass-bg, #fff); border: 1px solid var(--glass-border, #e6e2d8);
+ border-radius: 14px; padding: 18px;
+ box-shadow: 0 1px 3px rgba(20, 16, 40, 0.06);
+}
+.cardHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cardHead h3 { margin: 0; font-size: 1.05rem; color: var(--text-primary); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 0.85rem; color: var(--text-secondary); }
+.meta strong { color: var(--text-primary); }
+.text { margin: 8px 0; font-size: 0.9rem; line-height: 1.55; color: var(--text-secondary); white-space: pre-wrap; }
+.badge {
+ display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem;
+ font-weight: 700; border: 1.5px solid currentColor; white-space: nowrap;
+}
+.badge--foerder { color: #14666e; }
+.badge--projekte { color: #9a5a08; }
+.badge--veranstaltungen { color: #bd2457; }
+.badge--workshops { color: #392776; }
+html[data-theme="dark"] .badge--foerder { color: #4dbdcb; }
+html[data-theme="dark"] .badge--projekte { color: var(--warning, #ffc36c); }
+html[data-theme="dark"] .badge--veranstaltungen { color: var(--danger-text, #ff99b9); }
+html[data-theme="dark"] .badge--workshops { color: var(--accent-text, #c7b1fb); }
+
+.sectionTitle { font-size: 1.15rem; margin: 26px 0 12px; color: var(--text-primary); }
+.list { display: grid; gap: 10px; }
+
+.form { display: grid; gap: 10px; background: var(--glass-bg, #fff); border: 1px solid var(--glass-border, #e6e2d8); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+.form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.form input, .form select, .form textarea {
+ font: inherit; padding: 8px 10px; border: 1px solid var(--border-color, #d8d3c6); border-radius: 8px;
+ background: var(--bg-primary, #fdfcf9); color: var(--text-primary);
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--accent-primary, #392776); outline-offset: 1px; }
+.formRow { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .formRow { grid-template-columns: 1fr; } }
+
+.btn {
+ font: inherit; font-weight: 600; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+ border: 1px solid transparent; transition: filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btnPrimary { background: var(--accent-primary, #392776); color: #fff; }
+.btnGhost { background: transparent; border-color: var(--border-color, #cfc9ba); color: var(--text-secondary); }
+.btnDanger { background: transparent; border-color: var(--border-color, #e3b6c5); color: var(--danger-text, var(--danger, #bd2457)); }
+.btnSm { padding: 4px 10px; font-size: 0.8rem; }
+.btnRow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+.inlineForm { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.inlineForm input { flex: 1 1 180px; font: inherit; padding: 7px 10px; border: 1px solid var(--border-color, #d8d3c6); border-radius: 8px; background: var(--bg-primary, #fdfcf9); color: var(--text-primary); }
+
+.error { background: var(--danger-bg, #fdeef3); border: 1px solid var(--border-color, #e8b7c8); color: var(--danger-text, #8f1c42); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; }
+.notice { background: var(--success-bg, #e9f5ef); border: 1px solid var(--border-color, #b5d9c4); color: var(--success-text, #1d5c38); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; }
+.muted { color: var(--text-secondary); font-size: 0.85rem; }
+
+.docRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-color, #eee9dd); border-radius: 8px; background: var(--bg-primary, #fdfcf9); font-size: 0.88rem; color: var(--text-primary); }
+.docRow a { color: var(--accent-text, var(--accent-primary, #392776)); font-weight: 600; text-decoration: none; }
+.docRow a:hover { text-decoration: underline; }
+
+.itemRow { display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 0.92rem; color: var(--text-primary); }
+.itemRow input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent-primary, #392776); }
+.itemDone { text-decoration: line-through; color: var(--text-secondary); }
+
+.overviewGrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.overviewCard {
+ display: block; text-decoration: none; background: var(--glass-bg, #fff); border: 1px solid var(--glass-border, #e6e2d8);
+ border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(20, 16, 40, 0.06);
+ border-top: 4px solid var(--accent-primary, #392776); color: var(--text-primary);
+}
+.overviewCard:hover { box-shadow: 0 6px 18px rgba(20, 16, 40, 0.12); }
+.overviewCard h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--text-primary); }
+.overviewCard p { margin: 0 0 10px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+.overviewCard--foerder { border-top-color: #14666e; }
+.overviewCard--projekte { border-top-color: #ffa632; }
+.overviewCard--veranstaltungen { border-top-color: #e93270; }
+.overviewCard--workshops { border-top-color: #392776; }
+html[data-theme="dark"] .overviewCard--foerder { border-top-color: #4dbdcb; }
+html[data-theme="dark"] .overviewCard--workshops { border-top-color: #7050b3; }
+.countChip { display: inline-block; background: var(--bg-hover, #f3f0e8); border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }

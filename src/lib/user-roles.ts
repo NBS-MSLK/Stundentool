@@ -1,5 +1,6 @@
 export const USER_ROLES = [
   { value: 'USER', label: 'Benutzer' },
+  { value: 'VORSTAND', label: 'Vorstand' },
   { value: 'ADMIN', label: 'Admin' },
 ] as const;
 

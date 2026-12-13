@@ -11,6 +11,7 @@ export class AccessError extends Error {
 }
 const deny = () => { throw new AccessError(403, 'Keine Berechtigung.'); };
 const admin = (user: Actor) => { if (user.role !== 'ADMIN') deny(); };
+const vorstand = (user: Actor) => { if (user.role !== 'ADMIN' && user.role !== 'VORSTAND') deny(); };
 const own = (user: Actor, id: string | null | undefined) => {
   if (user.role !== 'ADMIN' && id !== user.id) deny();
 };
@@ -50,10 +51,13 @@ async function authorize(route: string, request: Request, params: Params, body: 
   const read = method === 'GET' || method === 'HEAD';
   const query = new URL(request.url).searchParams;
   const id = params.id;
+  // Vorstandsbereich: sämtliche /api/vorstand-Routen sind strikt auf
+  // ADMIN/VORSTAND beschränkt (Server-Layout und API greifen gemeinsam).
+  if (route.startsWith('/api/vorstand')) { vorstand(user); return; }
   identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset' || route === '/api/access');
 
   switch (route) {
-    case '/api/events': if (!read) admin(user); return;
+    case '/api/events': if (!read) vorstand(user); return;
     case '/api/forum': if (!read) admin(user); return;
     case '/api/forum/[id]': if (!read) admin(user); return;
     case '/api/forum/[id]/pdf': return;
@@ -165,9 +169,9 @@ export function secureRoute<R extends Request, C>(route: string, handler: (reque
       if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
       checkOrigin(request);
       let body: Body = {};
-      const multipart = ((route === '/api/forum' && request.method === 'POST') || (route === '/api/forum/[id]' && request.method === 'PUT') || (route === '/api/documents' && request.method === 'POST') || (route === '/api/documents/[id]' && request.method === 'PUT')) && request.headers.get('content-type')?.startsWith('multipart/form-data');
+      const multipart = ((route === '/api/forum' && request.method === 'POST') || (route === '/api/forum/[id]' && request.method === 'PUT') || (route === '/api/documents' && request.method === 'POST') || (route === '/api/documents/[id]' && request.method === 'PUT') || (route === '/api/vorstand/foerderprogramme/[id]/docs' && request.method === 'POST')) && request.headers.get('content-type')?.startsWith('multipart/form-data');
       if (multipart) {
-        if (session.user.role !== 'ADMIN') deny();
+        if (session.user.role !== 'ADMIN' && session.user.role !== 'VORSTAND') deny();
       }
       const bodyText = multipart || request.body === null ? '' : await request.clone().text();
       if (bodyText) {

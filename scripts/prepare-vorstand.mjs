@@ -1,0 +1,16 @@
+import {PrismaClient} from '@prisma/client';
+const prisma=new PrismaClient();
+try { await prisma.$executeRawUnsafe('PRAGMA foreign_keys = ON');
+ await prisma.$transaction(async tx=>{
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "FundingProgram" ("id" TEXT PRIMARY KEY NOT NULL, "title" TEXT NOT NULL, "funder" TEXT NOT NULL DEFAULT \'\', "description" TEXT NOT NULL DEFAULT \'\', "status" TEXT NOT NULL DEFAULT \'IDEA\', "amount" REAL, "deadline" TEXT, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL)');
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "FundingLink" ("id" TEXT PRIMARY KEY NOT NULL, "programId" TEXT REFERENCES "FundingProgram"("id") ON DELETE CASCADE ON UPDATE CASCADE, "title" TEXT NOT NULL, "url" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+ await tx.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "FundingLink_programId_idx" ON "FundingLink"("programId")');
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "FundingDoc" ("id" TEXT PRIMARY KEY NOT NULL, "programId" TEXT NOT NULL REFERENCES "FundingProgram"("id") ON DELETE CASCADE ON UPDATE CASCADE, "title" TEXT NOT NULL, "pdfKey" TEXT NOT NULL, "pdfName" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+ await tx.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "FundingDoc_programId_idx" ON "FundingDoc"("programId")');
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "Project" ("id" TEXT PRIMARY KEY NOT NULL, "title" TEXT NOT NULL, "description" TEXT NOT NULL DEFAULT \'\', "status" TEXT NOT NULL DEFAULT \'PLANNING\', "budget" REAL, "responsible" TEXT NOT NULL DEFAULT \'\', "deadline" TEXT, "notes" TEXT NOT NULL DEFAULT \'\', "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL)');
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "Workshop" ("id" TEXT PRIMARY KEY NOT NULL, "title" TEXT NOT NULL, "description" TEXT NOT NULL DEFAULT \'\', "status" TEXT NOT NULL DEFAULT \'IDEA\', "dateProposed" TEXT NOT NULL DEFAULT \'\', "dateConfirmed" TEXT NOT NULL DEFAULT \'\', "location" TEXT NOT NULL DEFAULT \'\', "leader" TEXT NOT NULL DEFAULT \'\', "capacity" INTEGER, "costEstimate" REAL, "fundingProgramId" TEXT REFERENCES "FundingProgram"("id") ON DELETE SET NULL ON UPDATE CASCADE, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL)');
+ await tx.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "Workshop_status_idx" ON "Workshop"("status")');
+ await tx.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "WorkshopItem" ("id" TEXT PRIMARY KEY NOT NULL, "workshopId" TEXT NOT NULL REFERENCES "Workshop"("id") ON DELETE CASCADE ON UPDATE CASCADE, "text" TEXT NOT NULL, "done" BOOLEAN NOT NULL DEFAULT false, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+ await tx.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "WorkshopItem_workshopId_idx" ON "WorkshopItem"("workshopId")');
+ }); console.log('Vorstandsbereich vorbereitet.');
+} finally {await prisma.$disconnect();}

@@ -440,3 +440,89 @@ model MachineAccess {
 
   @@unique([userId, suggestionId])
 }
+
+// ── Vorstandsbereich ────────────────────────────────────────────────
+// Nur für Rolle VORSTAND/ADMIN sichtbar; Zugriff erzwungen über
+// api-access.ts (Route-Präfix /api/vorstand) und das Server-Layout.
+
+model FundingProgram {
+  id          String         @id @default(uuid())
+  title       String
+  funder      String         @default("") // Förderer/Programmträger
+  description String         @default("") // Freitext-Infos
+  status      String         @default("IDEA") // IDEA | PLANNED | SUBMITTED | APPROVED | REJECTED | DISBURSED
+  amount      Float? // Beantragte/bewilligte Fördersumme in EUR
+  deadline    String? // YYYY-MM-DD oder leer
+  links       FundingLink[]
+  docs        FundingDoc[]
+  workshops   Workshop[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model FundingLink {
+  id        String         @id @default(uuid())
+  programId String? // null = allgemeiner Link ohne Programmbezug
+  program   FundingProgram? @relation(fields: [programId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  createdAt DateTime       @default(now())
+
+  @@index([programId])
+}
+
+model FundingDoc {
+  id        String         @id @default(uuid())
+  programId String
+  program   FundingProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  title     String
+  pdfKey    String // Dateiname im Volume-Unterordner vorstand-docs
+  pdfName   String // Originaldateiname
+  createdAt DateTime       @default(now())
+
+  @@index([programId])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  description String   @default("")
+  status      String   @default("PLANNING") // IDEA | PLANNING | ACTIVE | PAUSED | DONE
+  budget      Float? // Geplantes Budget in EUR
+  responsible String   @default("") // Zuständig (Freitext)
+  deadline    String? // YYYY-MM-DD oder leer
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Workshop {
+  id               String           @id @default(uuid())
+  title            String
+  description      String           @default("")
+  status           String           @default("IDEA") // IDEA | PLANNING | CONFIRMED | DONE | CANCELLED
+  dateProposed     String           @default("") // YYYY-MM-DD oder leer
+  dateConfirmed    String           @default("") // YYYY-MM-DD oder leer
+  location         String           @default("")
+  leader           String           @default("") // Workshopsleitung (Freitext)
+  capacity         Int?
+  costEstimate     Float? // Kostenabschätzung in EUR
+  fundingProgramId String?
+  fundingProgram   FundingProgram?  @relation(fields: [fundingProgramId], references: [id], onDelete: SetNull)
+  items            WorkshopItem[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status])
+}
+
+model WorkshopItem {
+  id         String   @id @default(uuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  text       String
+  done       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([workshopId])
+}
