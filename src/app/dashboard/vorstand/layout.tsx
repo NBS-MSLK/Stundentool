@@ -7,5 +7,7 @@ export default async function VorstandLayout({ children }: { children: React.Rea
  const session = await getSession();
  if (!session) redirect('/');
  if (session.user.role !== 'ADMIN' && session.user.role !== 'VORSTAND') redirect('/dashboard');
- return <>{children}</>;
+ // maker-main wie auf der Startseite: Abstand zur Sidebar + zentrierte Breite,
+ // responsive über globals.css (26px ab ≤1200px).
+ return <main className="maker-main">{children}</main>;
 }
