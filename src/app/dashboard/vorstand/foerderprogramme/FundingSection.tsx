@@ -10,11 +10,9 @@ type Program = {id: string; title: string; funder: string; description: string; 
 
 const statusEntries = Object.entries(FUNDING_STATUSES) as [FundingStatusValue, string][];
 const emptyProgram = {title: '', funder: '', description: '', status: 'IDEA', amount: '', deadline: ''};
-const emptyLink = {title: '', url: '', programId: ''};
 
 export default function FundingSection() {
  const [programs, setPrograms] = useState<Program[]>([]);
- const [links, setLinks] = useState<FundingLink[]>([]);
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState('');
  const [notice, setNotice] = useState('');
@@ -22,17 +20,18 @@ export default function FundingSection() {
  const [showForm, setShowForm] = useState(false);
  const [editing, setEditing] = useState<Program | null>(null);
  const [form, setForm] = useState(emptyProgram);
+ const [createPdf, setCreatePdf] = useState<File | null>(null);
  const [uploadFor, setUploadFor] = useState<string | null>(null);
  const [uploadTitle, setUploadTitle] = useState('');
  const [uploadFile, setUploadFile] = useState<File | null>(null);
- const [showLinkForm, setShowLinkForm] = useState(false);
- const [editingLink, setEditingLink] = useState<FundingLink | null>(null);
- const [linkForm, setLinkForm] = useState(emptyLink);
+ // Links gehören jeweils zu einem Programm (keine globalen Links mehr)
+ const [linkFormFor, setLinkFormFor] = useState<string | null>(null);
+ const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
+ const [linkForm, setLinkForm] = useState({title: '', url: ''});
 
  async function refresh() {
-  const [programData, linkData] = await Promise.all([api('/api/vorstand/foerderprogramme'), api('/api/vorstand/links')]);
+  const programData = await api('/api/vorstand/foerderprogramme');
   setPrograms(programData.programs);
-  setLinks(linkData.links);
  }
  useEffect(() => {
   let active = true;
@@ -40,9 +39,10 @@ export default function FundingSection() {
   return () => { active = false; };
  }, []);
 
- function openCreate() { setForm(emptyProgram); setEditing(null); setShowForm(true); setError(''); setNotice(''); }
+ function openCreate() { setForm(emptyProgram); setCreatePdf(null); setEditing(null); setShowForm(true); setError(''); setNotice(''); }
  function openEdit(program: Program) {
   setForm({title: program.title, funder: program.funder, description: program.description, status: program.status, amount: program.amount == null ? '' : String(program.amount), deadline: program.deadline ?? ''});
+  setCreatePdf(null);
   setEditing(program); setShowForm(true); setError(''); setNotice('');
  }
  async function saveProgram(event: React.FormEvent) {
@@ -50,9 +50,22 @@ export default function FundingSection() {
   if (busy) return;
   setBusy(true); setError('');
   try {
-   if (editing) await api('/api/vorstand/foerderprogramme/' + editing.id, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(form)});
-   else await api('/api/vorstand/foerderprogramme', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(form)});
-   setShowForm(false); setEditing(null); setNotice(editing ? 'Förderprogramm gespeichert.' : 'Förderprogramm angelegt.');
+   let created: {id: string} | null = null;
+   if (editing) {
+    await api('/api/vorstand/foerderprogramme/' + editing.id, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(form)});
+   } else {
+    const res = await api('/api/vorstand/foerderprogramme', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(form)});
+    created = res.program;
+   }
+   const hadPdf = !!createPdf;
+   if (created && createPdf) {
+    const body = new FormData();
+    body.set('title', createPdf.name.replace(/\.pdf$/i, ''));
+    body.set('pdf', createPdf);
+    await api(`/api/vorstand/foerderprogramme/${created.id}/docs`, {method: 'POST', body});
+   }
+   setShowForm(false); setEditing(null); setCreatePdf(null);
+   setNotice(editing ? 'Förderprogramm gespeichert.' : (hadPdf ? 'Förderprogramm angelegt – PDF hinterlegt.' : 'Förderprogramm angelegt.'));
    await refresh();
   } catch (e) { setError((e as Error).message); }
   finally { setBusy(false); }
@@ -85,17 +98,19 @@ export default function FundingSection() {
   catch (e) { setError((e as Error).message); }
   finally { setBusy(false); }
  }
- function openLinkCreate() { setLinkForm(emptyLink); setEditingLink(null); setShowLinkForm(true); setError(''); setNotice(''); }
- function openLinkEdit(link: FundingLink) { setLinkForm({title: link.title, url: link.url, programId: link.programId ?? ''}); setEditingLink(link); setShowLinkForm(true); setError(''); setNotice(''); }
+ function openLinkCreate(program: Program) { setLinkForm({title: '', url: ''}); setEditingLinkId(null); setLinkFormFor(program.id); setError(''); setNotice(''); }
+ function openLinkEdit(link: FundingLink) { setLinkForm({title: link.title, url: link.url}); setEditingLinkId(link.id); setLinkFormFor(link.programId); setError(''); setNotice(''); }
+ function cancelLinkForm() { setLinkFormFor(null); setEditingLinkId(null); setLinkForm({title: '', url: ''}); }
  async function saveLink(event: React.FormEvent) {
   event.preventDefault();
-  if (busy) return;
+  if (!linkFormFor || busy) return;
   setBusy(true); setError('');
   try {
-   const body = {title: linkForm.title, url: linkForm.url, programId: linkForm.programId || null};
-   if (editingLink) await api('/api/vorstand/links/' + editingLink.id, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-   else await api('/api/vorstand/links', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-   setShowLinkForm(false); setEditingLink(null); setNotice(editingLink ? 'Link gespeichert.' : 'Link angelegt.');
+   const body = JSON.stringify({title: linkForm.title, url: linkForm.url, programId: linkFormFor});
+   const wasEditing = !!editingLinkId;
+   if (wasEditing && editingLinkId) await api('/api/vorstand/links/' + editingLinkId, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body});
+   else await api('/api/vorstand/links', {method: 'POST', headers: {'Content-Type': 'application/json'}, body});
+   cancelLinkForm(); setNotice(wasEditing ? 'Link gespeichert.' : 'Link angelegt.');
    await refresh();
   } catch (e) { setError((e as Error).message); }
   finally { setBusy(false); }
@@ -129,9 +144,14 @@ export default function FundingSection() {
       <label>Deadline<input type="date" value={form.deadline} onChange={e => setForm({...form, deadline: e.target.value})} /></label>
      </div>
      <label>Beschreibung<textarea rows={4} maxLength={5000} value={form.description} onChange={e => setForm({...form, description: e.target.value})} /></label>
+     {!editing && (
+      <label>PDF hochladen (optional)
+       <input type="file" accept="application/pdf" onChange={e => setCreatePdf(e.target.files?.[0] ?? null)} />
+      </label>
+     )}
      <div className={s.btnRow}>
       <button type="submit" className={`${s.btn} ${s.btnPrimary}`} disabled={busy}>{editing ? 'Speichern' : 'Anlegen'}</button>
-      <button type="button" className={`${s.btn} ${s.btnGhost}`} onClick={() => { setShowForm(false); setEditing(null); }}>Abbrechen</button>
+      <button type="button" className={`${s.btn} ${s.btnGhost}`} onClick={() => { setShowForm(false); setEditing(null); setCreatePdf(null); }}>Abbrechen</button>
      </div>
     </form>
    )}
@@ -172,41 +192,30 @@ export default function FundingSection() {
          <button type="submit" className={`${s.btn} ${s.btnPrimary} ${s.btnSm}`} disabled={busy || !uploadFile}>Hochladen</button>
         </form>
        )}
+       <div className={s.list} style={{marginTop: 12}}>
+        <span className={s.muted} style={{fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em'}}>Links</span>
+        {program.links.length === 0 && <span className={s.muted}>Noch keine Links für dieses Programm.</span>}
+        {program.links.map(link => (
+         <div className={s.docRow} key={link.id}>
+          <span><a href={link.url} target="_blank" rel="noreferrer">{link.title}</a></span>
+          <span className={s.btnRow}>
+           <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} onClick={() => openLinkEdit(link)}>Bearbeiten</button>
+           <button type="button" className={`${s.btn} ${s.btnDanger} ${s.btnSm}`} onClick={() => removeLink(link)} disabled={busy}>Löschen</button>
+          </span>
+         </div>
+        ))}
+       </div>
+       {linkFormFor === program.id ? (
+        <form className={s.inlineForm} onSubmit={saveLink}>
+         <input placeholder="Link-Titel" value={linkForm.title} maxLength={160} required onChange={e => setLinkForm({...linkForm, title: e.target.value})} />
+         <input placeholder="https://…" value={linkForm.url} required onChange={e => setLinkForm({...linkForm, url: e.target.value})} />
+         <button type="submit" className={`${s.btn} ${s.btnPrimary} ${s.btnSm}`} disabled={busy}>{editingLinkId ? 'Speichern' : 'Hinzufügen'}</button>
+         <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} onClick={cancelLinkForm}>Abbrechen</button>
+        </form>
+       ) : (
+        <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} style={{marginTop: 8}} onClick={() => openLinkCreate(program)}>＋ Link hinzufügen</button>
+       )}
       </article>
-     ))}
-    </div>
-   )}
-   <h2 className={s.sectionTitle}>Wichtige Links</h2>
-   <div className={s.btnRow} style={{marginBottom: 12}}>
-    <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={openLinkCreate}>Link hinzufügen</button>
-   </div>
-   {showLinkForm && (
-    <form className={s.form} onSubmit={saveLink}>
-     <strong>{editingLink ? 'Link bearbeiten' : 'Neuer Link'}</strong>
-     <label>Titel *<input value={linkForm.title} maxLength={160} required onChange={e => setLinkForm({...linkForm, title: e.target.value})} /></label>
-     <label>URL *<input value={linkForm.url} required placeholder="https://…" onChange={e => setLinkForm({...linkForm, url: e.target.value})} /></label>
-     <label>Förderprogramm
-      <select value={linkForm.programId} onChange={e => setLinkForm({...linkForm, programId: e.target.value})}>
-       <option value="">Allgemein (ohne Programm)</option>
-       {programs.map(program => <option key={program.id} value={program.id}>{program.title}</option>)}
-      </select>
-     </label>
-     <div className={s.btnRow}>
-      <button type="submit" className={`${s.btn} ${s.btnPrimary}`} disabled={busy}>{editingLink ? 'Speichern' : 'Anlegen'}</button>
-      <button type="button" className={`${s.btn} ${s.btnGhost}`} onClick={() => { setShowLinkForm(false); setEditingLink(null); }}>Abbrechen</button>
-     </div>
-    </form>
-   )}
-   {links.length === 0 ? <p className={s.muted}>Noch keine Links hinterlegt.</p> : (
-    <div className={s.list}>
-     {links.map(link => (
-      <div className={s.docRow} key={link.id}>
-       <span><a href={link.url} target="_blank" rel="noreferrer">{link.title}</a> <span className={s.muted}>· {link.program?.title ?? 'Allgemein'}</span></span>
-       <span className={s.btnRow}>
-        <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} onClick={() => openLinkEdit(link)}>Bearbeiten</button>
-        <button type="button" className={`${s.btn} ${s.btnDanger} ${s.btnSm}`} onClick={() => removeLink(link)} disabled={busy}>Löschen</button>
-       </span>
-      </div>
      ))}
     </div>
    )}

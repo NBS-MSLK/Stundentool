@@ -26,7 +26,7 @@
 .hero--veranstaltungen { background-image: linear-gradient(115deg, #4a0d24 0%, #8a1c46 60%, #e93270 130%); }
 .hero--workshops { background-image: linear-gradient(115deg, #1d1340 0%, #392776 60%, #6d54c9 130%); }
 
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); align-items: start; }
 .card {
  background: var(--glass-bg, #fff); border: 1px solid var(--glass-border, #e6e2d8);
  border-radius: 14px; padding: 18px;
@@ -36,7 +36,7 @@
 .cardHead h3 { margin: 0; font-size: 1.05rem; color: var(--text-primary); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 0.85rem; color: var(--text-secondary); }
 .meta strong { color: var(--text-primary); }
-.text { margin: 8px 0; font-size: 0.9rem; line-height: 1.55; color: var(--text-secondary); white-space: pre-wrap; }
+.text { margin: 8px 0; font-size: 0.9rem; line-height: 1.55; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
 .badge {
  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem;
  font-weight: 700; border: 1.5px solid currentColor; white-space: nowrap;
@@ -76,13 +76,13 @@ html[data-theme="dark"] .badge--workshops { color: var(--accent-text, #c7b1fb); 
 .btnRow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
 .inlineForm { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.inlineForm input { flex: 1 1 180px; font: inherit; padding: 7px 10px; border: 1px solid var(--border-color, #d8d3c6); border-radius: 8px; background: var(--bg-primary, #fdfcf9); color: var(--text-primary); }
+.inlineForm input { flex: 1 1 180px; min-width: 0; font: inherit; padding: 7px 10px; border: 1px solid var(--border-color, #d8d3c6); border-radius: 8px; background: var(--bg-primary, #fdfcf9); color: var(--text-primary); }
 
 .error { background: var(--danger-bg, #fdeef3); border: 1px solid var(--border-color, #e8b7c8); color: var(--danger-text, #8f1c42); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; }
 .notice { background: var(--success-bg, #e9f5ef); border: 1px solid var(--border-color, #b5d9c4); color: var(--success-text, #1d5c38); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; }
 .muted { color: var(--text-secondary); font-size: 0.85rem; }
 
-.docRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-color, #eee9dd); border-radius: 8px; background: var(--bg-primary, #fdfcf9); font-size: 0.88rem; color: var(--text-primary); }
+.docRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-color, #eee9dd); border-radius: 8px; background: var(--bg-primary, #fdfcf9); font-size: 0.88rem; color: var(--text-primary); overflow-wrap: anywhere; }
 .docRow a { color: var(--accent-text, var(--accent-primary, #392776)); font-weight: 600; text-decoration: none; }
 .docRow a:hover { text-decoration: underline; }
 

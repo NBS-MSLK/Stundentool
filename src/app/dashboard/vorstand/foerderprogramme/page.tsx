@@ -4,7 +4,7 @@ import FundingSection from './FundingSection';
 export default function FoerderprogrammePage() {
  return (
   <>
-   <VorstandHero area="foerder" title="Förderprogramme" subtitle="Anträge dokumentieren, PDFs hinterlegen und wichtige Links sammeln." />
+   <VorstandHero area="foerder" title="Förderprogramme" subtitle="Anträge dokumentieren, PDFs hinterlegen und Links direkt beim jeweiligen Programm sammeln." />
    <FundingSection />
   </>
  );
