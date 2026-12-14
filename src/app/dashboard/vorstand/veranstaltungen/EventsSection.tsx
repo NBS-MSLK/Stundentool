@@ -2,12 +2,11 @@
 import {useEffect, useState} from 'react';
 import s from '../vorstand.module.css';
 import {api} from '../vorstand-shared';
-import {EVENT_CATEGORIES, type EventCategory} from '@/lib/event-categories';
 
 type EventEntry = {id: string; title: string; date: string; time: string; category: string; location: string; description: string};
 
-const categoryEntries = Object.entries(EVENT_CATEGORIES) as [EventCategory, string][];
-const emptyForm = {title: '', date: '', time: '', category: 'GENERAL', location: '', description: ''};
+// Vorstandsbereich: hier stehen nur Vorstandstermine, keine anderen Terminarten.
+const emptyForm = {title: '', date: '', time: '', category: 'VORSTAND', location: '', description: ''};
 
 export default function EventsSection() {
  const [events, setEvents] = useState<EventEntry[]>([]);
@@ -20,7 +19,10 @@ export default function EventsSection() {
  const [form, setForm] = useState(emptyForm);
  const today = new Date().toISOString().slice(0, 10);
 
- async function refresh() { setEvents((await api('/api/events')).events); }
+ async function refresh() {
+  const all = (await api('/api/events')).events;
+  setEvents(all.filter((eventEntry: EventEntry) => eventEntry.category === 'VORSTAND'));
+ }
  useEffect(() => {
   let active = true;
   refresh().catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
@@ -58,20 +60,17 @@ export default function EventsSection() {
    {error && <p className={s.error} role="alert">{error}</p>}
    {notice && <p className={s.notice} role="status">{notice}</p>}
    <div className={s.btnRow} style={{marginBottom: 14}}>
-    <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={openCreate}>Neuer Termin</button>
+    <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={openCreate}>Neuer Vorstandstermin</button>
    </div>
    {showForm && (
     <form className={s.form} onSubmit={save}>
-     <strong>{editing ? 'Termin bearbeiten' : 'Neuer Termin'}</strong>
+     <strong>{editing ? 'Vorstandstermin bearbeiten' : 'Neuer Vorstandstermin'}</strong>
      <label>Titel *<input value={form.title} maxLength={160} required onChange={e => setForm({...form, title: e.target.value})} /></label>
      <div className={s.formRow}>
       <label>Datum *<input type="date" value={form.date} required onChange={e => setForm({...form, date: e.target.value})} /></label>
       <label>Uhrzeit *<input type="time" value={form.time} required onChange={e => setForm({...form, time: e.target.value})} /></label>
      </div>
-     <div className={s.formRow}>
-      <label>Terminart<select value={form.category} onChange={e => setForm({...form, category: e.target.value})}>{categoryEntries.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Ort<input value={form.location} maxLength={250} onChange={e => setForm({...form, location: e.target.value})} /></label>
-     </div>
+     <label>Ort<input value={form.location} maxLength={250} onChange={e => setForm({...form, location: e.target.value})} /></label>
      <label>Beschreibung<textarea rows={3} maxLength={5000} value={form.description} onChange={e => setForm({...form, description: e.target.value})} /></label>
      <div className={s.btnRow}>
       <button type="submit" className={`${s.btn} ${s.btnPrimary}`} disabled={busy}>{editing ? 'Speichern' : 'Anlegen'}</button>
@@ -79,7 +78,7 @@ export default function EventsSection() {
      </div>
     </form>
    )}
-   {events.length === 0 && !showForm ? <p className={s.muted}>Noch keine Termine angelegt.</p> : (
+   {events.length === 0 && !showForm ? <p className={s.muted}>Noch keine Vorstandstermine angelegt.</p> : (
     <div className={s.list}>
      {events.map(eventEntry => {
       const past = eventEntry.date < today;
@@ -87,7 +86,6 @@ export default function EventsSection() {
        <div className={s.card} key={eventEntry.id} style={past ? {opacity: 0.62} : undefined}>
         <div className={s.cardHead}>
          <h3>{eventEntry.title}</h3>
-         <span className={`${s.badge} ${s['badge--veranstaltungen']}`}>{EVENT_CATEGORIES[eventEntry.category as EventCategory] ?? eventEntry.category}</span>
         </div>
         <div className={s.meta}>
          <span><strong>{new Date(eventEntry.date + 'T00:00:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'})}</strong> · {eventEntry.time} Uhr</span>

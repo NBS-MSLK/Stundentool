@@ -13,12 +13,12 @@ export default async function VorstandOverview() {
   prisma.fundingLink.count(),
   prisma.project.count(),
   prisma.workshop.count(),
-  prisma.event.count(),
+  prisma.event.count({ where: { category: 'VORSTAND' } }),
  ]);
  const cards = [
   { href: '/dashboard/vorstand/foerderprogramme', area: 'foerder', title: 'Förderprogramme', desc: 'Anträge, Förderer, Beträge, Deadlines — plus Link-Sammlung und PDF-Uploads.', count: `${programs} Programme · ${links} Links` },
   { href: '/dashboard/vorstand/projekte', area: 'projekte', title: 'Projekte', desc: 'Interne Projekte mit Status, Budget, Zuständigkeit und Notizen.', count: `${projects} Projekte` },
-  { href: '/dashboard/vorstand/veranstaltungen', area: 'veranstaltungen', title: 'Veranstaltungen', desc: 'Termine pflegen — erscheinen im Kalender für alle Mitglieder.', count: `${events} Termine` },
+  { href: '/dashboard/vorstand/veranstaltungen', area: 'veranstaltungen', title: 'Vorstandstermine', desc: 'Nur die Termine des Vorstands verwalten — keine anderen Veranstaltungen.', count: `${events} Termine` },
   { href: '/dashboard/vorstand/workshops', area: 'workshops', title: 'Workshop-Planung', desc: 'Planungs-Board je Workshop: Termine, Leitung, Kosten, checkliste — verknüpft mit Förderprogrammen.', count: `${workshops} Workshops` },
  ];
  return (

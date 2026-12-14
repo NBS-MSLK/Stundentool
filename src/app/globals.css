@@ -1069,6 +1069,7 @@ body { padding-bottom: 72px; }
 .maker-event-general { --event-color: #a78bfa; }
 .maker-event-work { --event-color: #40bfb2; }
 .maker-event-meeting { --event-color: #edac43; }
+.maker-event-vorstand { --event-color: #f2699c; }
 .maker-event-date { display: flex; flex-direction: column; align-items: center; line-height: 1.2; padding-top: 2px; }
 .maker-event-date strong { font-size: 26px; font-weight: 800; }
 .maker-event-date span { font-size: 12px; color: var(--text-secondary); }

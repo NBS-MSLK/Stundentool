@@ -4,7 +4,7 @@ import EventsSection from './EventsSection';
 export default function VeranstaltungenPage() {
  return (
   <>
-   <VorstandHero area="veranstaltungen" title="Veranstaltungen" subtitle="Termine pflegen — sie erscheinen direkt im Kalender für alle Mitglieder." />
+   <VorstandHero area="veranstaltungen" title="Vorstandstermine" subtitle="Hier stehen die Termine des Vorstands — keine anderen Veranstaltungen." />
    <EventsSection />
   </>
  );
