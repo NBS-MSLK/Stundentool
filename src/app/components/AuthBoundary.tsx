@@ -17,7 +17,12 @@ export default function AuthBoundary({ children }: { children: React.ReactNode }
       if (cancelled) return;
       if (response.status === 401) {
         localStorage.removeItem('user');
-        router.replace('/');
+        if (pathname === '/dashboard/rundgang') {
+          // The protected entry point keeps the device fragment and graphics level through login.
+          window.location.replace('/3d' + window.location.search + window.location.hash);
+        } else {
+          router.replace('/');
+        }
         return;
       }
       if (!response.ok) throw new Error('Session check failed');

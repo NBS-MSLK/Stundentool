@@ -573,9 +573,12 @@ test('session and API access integration', { timeout: 300000 }, async t => {
         assert.equal(denied.status, 401);
         assert.match(denied.headers.get('cache-control'), /no-store/);
       }
+      const entry = await fetch(base + '/3d?q=2', { headers: { Cookie: a }, redirect: 'manual' });
+      assert.equal(entry.status, 303);
+      assert.equal(entry.headers.get('location'), '/dashboard/rundgang?q=2');
       for (const file of files(tour)) {
         if (file.endsWith('model.json')) continue;
-        const url = file.endsWith('index.html') ? '/3d' : '/3d/' + path.relative(tour, file).replaceAll('\\', '/');
+        const url = '/3d/' + path.relative(tour, file).replaceAll('\\', '/');
         const result = await request(url, { cookie: a });
         assert.equal(result.status, 200, url);
         assert.match(result.headers.get('cache-control'), /private, no-store/);
@@ -596,9 +599,9 @@ test('session and API access integration', { timeout: 300000 }, async t => {
         return response.json();
       };
       const inventory = await (await request('/api/inventory', { cookie: a })).json();
-      assert.equal(inventory.items.find(row => row.id === id).tour, '/3d#testgeraet');
+      assert.equal(inventory.items.find(row => row.id === id).tour, '/dashboard/rundgang#testgeraet');
       const detail = await (await request('/api/equipment/suggestions/' + id, { cookie: a })).json();
-      assert.equal(detail.tour, '/3d#testgeraet');
+      assert.equal(detail.tour, '/dashboard/rundgang#testgeraet');
       const first = (await getScene()).items.find(item => item.equipmentId === id);
       assert.equal(first.id, 'testgeraet');
       assert.equal(first.qty, 3);

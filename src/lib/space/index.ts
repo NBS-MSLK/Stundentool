@@ -23,7 +23,7 @@ export async function tourLinks() {
   try {
     const scene = await readScene();
     for (const item of scene.items) {
-      if (/^[a-z0-9-]+$/.test(item.id)) links.set(item.equipmentId, '/3d#' + item.id);
+      if (/^[a-z0-9-]+$/.test(item.id)) links.set(item.equipmentId, '/dashboard/rundgang#' + item.id);
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.error('Rundgang konnte nicht geladen werden.');

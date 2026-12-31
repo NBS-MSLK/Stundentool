@@ -1,0 +1,49 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+export default function Rundgang() {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const router = useRouter();
+  const level = useSearchParams().get('q');
+  const quality = level && /^[123]$/.test(level) ? '?q=' + level : '';
+
+  useEffect(() => {
+    const viewer = frame.current;
+    if (!viewer) return;
+    if (window.matchMedia('(max-width: 650px)').matches) {
+      document.querySelector('.maker-navigation [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+    const load = () => {
+      const hash = /^#[a-z0-9-]+$/.test(location.hash) ? location.hash : '';
+      viewer.contentWindow?.location.replace('/3d/index.html' + quality + hash);
+    };
+    load();
+    window.addEventListener('hashchange', load);
+    return () => window.removeEventListener('hashchange', load);
+  }, [quality]);
+
+  function connectViewer() {
+    const doc = frame.current?.contentDocument;
+    if (!doc || doc.URL === 'about:blank') return;
+    // A session that expired while opening the viewer needs a top-level login.
+    if (doc.location.pathname === '/') {
+      window.location.replace('/3d' + quality + window.location.hash);
+      return;
+    }
+    doc.addEventListener('click', event => {
+      const link = (event.target as Element).closest('a');
+      if (!link || link.origin !== location.origin || !link.pathname.startsWith('/dashboard')) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      router.push(link.pathname + link.search + link.hash);
+    });
+  }
+
+  return (
+    <main className="maker-tour">
+      <iframe ref={frame} title="3D-Rundgang durch den MakerSpace" allow="clipboard-write" onLoad={connectViewer} />
+    </main>
+  );
+}

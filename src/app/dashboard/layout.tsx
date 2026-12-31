@@ -35,6 +35,7 @@ function DashboardFrame({ children }: { children: React.ReactNode }) {
   const requestedTab = searchParams.get('tab');
   const tabs: DashboardTab[] = ['WEBHEIMAT', 'STUNDEN', 'TASKS', 'EQUIPMENT', 'INVENTORY', 'BORROW', 'LEADER'];
   const activeTab = pathname.startsWith('/dashboard/vorstand') ? 'VORSTAND'
+    : pathname === '/dashboard/rundgang' ? 'TOUR'
     : pathname.startsWith('/dashboard/forum') ? 'FORUM'
     : pathname.startsWith('/dashboard/documents') ? 'DOCUMENTS'
     : pathname.startsWith('/dashboard/tasks') ? 'TASKS'
@@ -42,7 +43,7 @@ function DashboardFrame({ children }: { children: React.ReactNode }) {
     : /^\/dashboard\/(new|edit|highscore)(\/|$)/.test(pathname) ? 'STUNDEN'
     : tabs.find(tab => tab === requestedTab) || 'WEBHEIMAT';
 
-  return <div className="maker-shell">
+  return <div className={activeTab === 'TOUR' ? 'maker-shell maker-tour-shell' : 'maker-shell'}>
     <DashboardSidebar user={user} activeTab={activeTab} />
     <div style={{ minWidth: 0 }}>{children}</div>
   </div>;

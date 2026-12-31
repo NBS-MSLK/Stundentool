@@ -9,7 +9,7 @@ function returnToTour() {
   const q = query.get('q');
   const quality = q && /^[123]$/.test(q) ? '?q=' + q : '';
   const hash = /^#[a-z0-9-]+$/.test(window.location.hash) ? window.location.hash : '';
-  window.location.replace('/3d' + quality + hash);
+  window.location.replace('/dashboard/rundgang' + quality + hash);
   return true;
 }
 

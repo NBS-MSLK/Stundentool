@@ -1023,6 +1023,21 @@ input::placeholder, textarea::placeholder { color: var(--text-secondary); opacit
 }
 .theme-toggle:hover { background: var(--bg-hover); }
 body { padding-bottom: 72px; }
+
+/* Keep the dashboard navigation available without covering the 3D controls. */
+body:has(.maker-tour-shell) { padding-bottom: 0; }
+.maker-tour-shell { height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.maker-tour-shell > .maker-sidebar { height: 100%; }
+.maker-tour, .maker-tour iframe { display: block; width: 100%; height: 100%; border: 0; }
+.maker-tour { background: #101927; }
+body:has(.maker-tour-shell) .theme-toggle { display: none; }
+@media (max-width: 650px) {
+  .maker-tour-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .maker-tour-shell > .maker-sidebar { min-width: 0; padding: 6px 8px; }
+  .maker-tour-shell .maker-sidebar > a, .maker-tour-shell .maker-nav-group { display: none; }
+  .maker-tour-shell .maker-navigation { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .maker-tour-shell .maker-nav { flex: 0 0 auto; min-height: 44px; }
+}
 @media print {
   :root, html[data-theme="dark"] {
     color-scheme: light;

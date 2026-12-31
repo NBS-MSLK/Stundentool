@@ -1,7 +1,8 @@
 # Rundgang für Mitglieder
 
-Die Navigation öffnet `/3d` als eigene Vollbildansicht. Ein Geräte-Link hat die Form
-`/3d#<kennung>`. Die Anmeldung übernimmt diese Kennung und eine optionale
+Die Navigation öffnet `/dashboard/rundgang` im Dashboard mit der bestehenden
+Seitenleiste. Die 3D-Ansicht läuft in einem eingebetteten Fenster unter
+`/3d/index.html`. Auch ältere Geräte-Links vom Typ `/3d#<kennung>` führen ins Dashboard. Die Anmeldung übernimmt diese Kennung und eine optionale
 Grafikstufe von 1 bis 3. Die Seite, die WebGL-Module und `/3d/space.json` prüfen
 die Sitzung auf dem Server. Eine öffentliche Fassung ist nicht eingerichtet.
 
