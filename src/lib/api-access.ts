@@ -57,6 +57,7 @@ async function authorize(route: string, request: Request, params: Params, body: 
   identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset' || route === '/api/access');
 
   switch (route) {
+    case '/api/space/shared':
     case '/api/space/draft':
       // Bind even a first save to the account that opened the editor.
       if (!read && body.userId !== user.id) deny();

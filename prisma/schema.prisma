@@ -44,9 +44,18 @@ model User {
 model SpaceDraft {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  share     SpaceShare?
   version   String
   plan      String
   updatedAt DateTime @updatedAt
+}
+
+model SpaceShare {
+  userId  String     @id
+  draft   SpaceDraft @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  id      String     @unique
+  version String
+  plan    String
 }
 
 model Session {

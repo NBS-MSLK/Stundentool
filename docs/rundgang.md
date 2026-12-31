@@ -11,8 +11,24 @@ die Sitzung auf dem Server. Eine öffentliche Fassung ist nicht eingerichtet.
 Über „Bearbeiten“ öffnet jedes angemeldete Mitglied seinen eigenen Entwurf.
 Beim ersten Öffnen dient der gemeinsame Rundgang als Vorlage. „Entwurf speichern“
 legt einen Stand pro Konto ab. Beim nächsten Öffnen lädt der Editor diesen Stand.
-Der Pfeil „Rundgang“ führt zurück zum gemeinsamen Plan. Die Bearbeitung ändert
-weder diesen Plan noch das Inventar. Eine Freigabe für andere gibt es nicht.
+Der Pfeil „Rundgang“ führt zurück zur zuvor gewählten Ansicht. Die Bearbeitung
+ändert weder den Standard-Rundgang noch das Inventar.
+
+Oben in der Ansicht lässt sich zwischen „Standard-Rundgang“, „Mein Entwurf“
+und den freigegebenen Entwürfen anderer Mitglieder wechseln. Die Auswahl
+zeigt Vornamen an. Bei gleichen Vornamen erhalten weitere Einträge eine Nummer.
+
+Im Editor gibt „Freigeben“ nach Bestätigung eine Kopie des gespeicherten
+Raumplans zur Ansicht für alle angemeldeten Mitglieder frei. Persönliche
+Notizen bleiben privat. Spätere Änderungen erscheinen erst nach „Freigabe
+aktualisieren“. „Freigabe zurücknehmen“ entfernt die Kopie. Ein schon geladenes
+Modell kann bis zum Verlassen der Seite sichtbar bleiben. Beim Aktualisieren
+oder Zurücknehmen werden alte Freigabelinks ungültig.
+
+Die Route `/api/space/shared` liefert die Freigaben der anderen Mitglieder
+und über `?id=…` die jeweilige Kopie. Nur das zugehörige Konto kann die Kopie
+erstellen, aktualisieren oder zurücknehmen. Die SQLite-Tabelle `SpaceShare`
+enthält höchstens eine Kopie pro Entwurf und wird mit dem Entwurf gelöscht.
 
 Die Route `/api/space/draft` liest und schreibt nur für das angemeldete Konto.
 Der Plan enthält Geometrie, Zuordnungen und persönliche Notizen. Der Editor
@@ -29,7 +45,7 @@ Upload-Verzeichnisses. Die Anwendung ermittelt diesen Pfad über `uploadRoot()`.
 Lokal ist das standardmäßig `uploads/forum/rundgang`. Bei einem Restore
 den gesamten Ordner aus der Upload-Sicherung übernehmen. Er enthält die
 angepasste Mitgliederansicht mit index.html, stil.css, entwurf.html,
-entwurf.css, img, js (einschließlich entwurf.js) und vendor
+entwurf.css, img, js (einschließlich entwurf.js und plan.js) und vendor
 einschließlich der Three.js-Lizenz sowie die Datei model.json.
 Nur vertrauenswürdige Administratoren dürfen diese ausführbaren Dateien ersetzen.
 

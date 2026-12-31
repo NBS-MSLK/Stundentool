@@ -589,6 +589,50 @@ test('session and API access integration', { timeout: 300000 }, async t => {
       assert.deepEqual((await load(b)).plan.objects, plan.objects);
     });
 
+    await t.test('3D sharing publishes one read-only snapshot, omits private notes and supports withdrawal', async () => {
+      const url = '/api/space/shared';
+      const share = (cookie, userId, version, previous = null) =>
+        request(url, { cookie, method: 'PUT', body: { userId, version, previous } });
+      const withdraw = (cookie, userId, id) =>
+        request(url, { cookie, method: 'DELETE', body: { userId, id } });
+      const list = async cookie => (await request(url, { cookie })).json();
+      const get = (cookie, id) => request(url + '?id=' + id, { cookie });
+      const plan = { walls: [], windows: [], floors: [], ceilings: [],
+        objects: [{ id: 'cabinet', type: 'schrank', x: 45, y: 0, z: 0 }],
+        placements: [{ id: 'tool', in: 'cabinet', note: 'Private note' }] };
+      const save = async version => (await request('/api/space/draft', {
+        cookie: root, method: 'PUT', body: { userId: admin.id, version, plan },
+      })).json();
+      const first = await save(null);
+      assert.deepEqual(await list(b), []);
+      assert.equal((await share(b, admin.id, first.version)).status, 403);
+      const published = await share(root, admin.id, first.version);
+      assert.equal(published.status, 200);
+      const { id } = await published.json();
+      assert.deepEqual(await list(root), []);
+      assert.deepEqual(await list(b), [{ id, title: 'Tests Entwurf' }]);
+      assert.equal((await get(undefined, id)).status, 401);
+      const response = await get(b, id);
+      assert.match(response.headers.get('cache-control'), /private, no-store/);
+      assert.deepEqual(await response.json(), { title: 'Tests Entwurf',
+        plan: { ...plan, placements: [{ id: 'tool', in: 'cabinet' }] } });
+      assert.equal((await withdraw(b, admin.id, id)).status, 403);
+      assert.equal((await withdraw(b, bob.id, id)).status, 409);
+      plan.objects[0].x = 90;
+      const second = await save(first.version);
+      assert.equal((await (await get(b, id)).json()).plan.objects[0].x, 45);
+      assert.equal((await share(root, admin.id, first.version, id)).status, 409);
+      const next = await (await share(root, admin.id, second.version, id)).json();
+      assert.equal((await (await get(b, next.id)).json()).plan.objects[0].x, 90);
+      assert.equal((await withdraw(root, admin.id, id)).status, 409);
+      assert.equal((await withdraw(root, admin.id, next.id)).status, 200);
+      assert.equal((await get(b, next.id)).status, 404);
+      assert.deepEqual(await list(b), []);
+      const mine = await (await request('/api/space/draft', { cookie: root })).json();
+      assert.equal(mine.share, null);
+      assert.deepEqual(mine.plan, plan);
+    });
+
     await t.test('Rundgang requires a session and follows the equipment ID across inventory changes', async () => {
       const id = randomUUID();
       const tour = path.join(env.FORUM_UPLOAD_DIR, 'rundgang');

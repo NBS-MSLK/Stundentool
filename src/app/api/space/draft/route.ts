@@ -8,8 +8,11 @@ export const GET = secureRoute("/api/space/draft", async () => {
   const session = await getSession();
   if (!session) throw new AccessError(401, 'Bitte erneut anmelden.');
   const userId = session.userId;
-  const draft = await prisma.spaceDraft.findUnique({ where: { userId } });
+  const draft = await prisma.spaceDraft.findUnique({
+    where: { userId }, include: { share: { select: { id: true, version: true } } },
+  });
   return Response.json({
+    share: draft?.share ?? null,
     userId, version: draft?.version ?? null, updatedAt: draft?.updatedAt ?? null,
     plan: draft ? JSON.parse(draft.plan) : null,
   });
