@@ -11,8 +11,8 @@ const headers = {
 };
 
 function contentType(file: string) {
-  if (file === 'index.html') return 'text/html; charset=utf-8';
-  if (file === 'stil.css') return 'text/css; charset=utf-8';
+  if (file === 'index.html' || file === 'entwurf.html') return 'text/html; charset=utf-8';
+  if (file === 'stil.css' || file === 'entwurf.css') return 'text/css; charset=utf-8';
   if (file === 'img/logo.webp') return 'image/webp';
   if (/^(?:js|vendor\/three)(?:\/[a-zA-Z0-9_-]+)*\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.js$/.test(file))
     return 'text/javascript; charset=utf-8';

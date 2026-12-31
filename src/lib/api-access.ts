@@ -57,6 +57,10 @@ async function authorize(route: string, request: Request, params: Params, body: 
   identity(body, user, route === '/api/entries' || route === '/api/entries/start' || route === '/api/entries/stop' || route === '/api/bookings/reset' || route === '/api/access');
 
   switch (route) {
+    case '/api/space/draft':
+      // Bind even a first save to the account that opened the editor.
+      if (!read && body.userId !== user.id) deny();
+      return;
     case '/api/events': if (!read) vorstand(user); return;
     case '/api/forum': if (!read) admin(user); return;
     case '/api/forum/[id]': if (!read) admin(user); return;
@@ -172,6 +176,10 @@ export function secureRoute<R extends Request, C>(route: string, handler: (reque
       const multipart = ((route === '/api/forum' && request.method === 'POST') || (route === '/api/forum/[id]' && request.method === 'PUT') || (route === '/api/documents' && request.method === 'POST') || (route === '/api/documents/[id]' && request.method === 'PUT') || (route === '/api/vorstand/foerderprogramme/[id]/docs' && request.method === 'POST')) && request.headers.get('content-type')?.startsWith('multipart/form-data');
       if (multipart) {
         if (session.user.role !== 'ADMIN' && session.user.role !== 'VORSTAND') deny();
+      }
+      if (route === '/api/space/draft' && request.method === 'PUT') {
+        const length = Number(request.headers.get('content-length'));
+        if (!length || length > 512 * 1024) throw new AccessError(413, 'Entwurf zu groß oder unvollständig.');
       }
       const bodyText = multipart || request.body === null ? '' : await request.clone().text();
       if (bodyText) {

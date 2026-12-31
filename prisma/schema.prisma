@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  spaceDraft       SpaceDraft?
   forumTopics      ForumTopic[]
   forumComments    ForumComment[]
   documents        Document[]
@@ -38,6 +39,14 @@ model User {
   priorityVotes    EquipmentPriorityVote[] @relation("UserPriorityVote")
   equipmentNotes   EquipmentNote[]         @relation("UserEquipmentNotes")
   createdAt        DateTime                @default(now())
+}
+
+model SpaceDraft {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version   String
+  plan      String
+  updatedAt DateTime @updatedAt
 }
 
 model Session {

@@ -553,6 +553,42 @@ test('session and API access integration', { timeout: 300000 }, async t => {
       a = await login(alice, 'new-alice-test-only');
       assert.equal((await request('/api/tasks', { cookie: a })).status, 200);
     });
+    await t.test('3D drafts are private per account and reject stale edits', async () => {
+      const url = '/api/space/draft';
+      const load = async cookie => {
+        const response = await request(url, { cookie });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get('cache-control'), /private, no-store/);
+        return response.json();
+      };
+      const plan = { walls: [], windows: [], floors: [], ceilings: [],
+        objects: [{ id: 'box', type: 'kiste', x: 42, y: 0, z: 0 }],
+        placements: [{ id: 'tool', in: 'box', note: 'Alice only' }] };
+      const save = (cookie, userId, version, changes = plan, extra = {}) => request(url, {
+        method: 'PUT', cookie, body: { userId, version, plan: changes }, ...extra,
+      });
+      assert.equal((await request(url)).status, 401);
+      assert.equal((await save(undefined, alice.id, null)).status, 401);
+      assert.equal((await load(a)).plan, null);
+      assert.equal((await save(a, alice.id, null, plan, { origin: 'https://other.invalid' })).status, 403);
+      assert.equal((await save(a, alice.id, null, { ...plan, items: [] })).status, 400);
+      assert.equal((await save(a, alice.id, null, { ...plan, placements: [{ id: 'x', in: 'missing' }] })).status, 400);
+      const first = await save(a, alice.id, null);
+      assert.equal(first.status, 200);
+      const { version } = await first.json();
+      assert.equal((await save(a, alice.id, null)).status, 409);
+      assert.equal((await load(b)).plan, null);
+      assert.equal((await load(root)).plan, null);
+      assert.equal((await save(b, alice.id, version)).status, 403);
+      assert.equal((await save(root, alice.id, version)).status, 403);
+      assert.equal((await save(b, bob.id, null, { ...plan, placements: [] })).status, 200);
+      assert.deepEqual((await load(a)).plan, plan);
+      assert.equal((await save(a, alice.id, version, { ...plan, objects: [], placements: [] })).status, 200);
+      assert.equal((await save(a, alice.id, version)).status, 409);
+      assert.deepEqual((await load(a)).plan.objects, []);
+      assert.deepEqual((await load(b)).plan.objects, plan.objects);
+    });
+
     await t.test('Rundgang requires a session and follows the equipment ID across inventory changes', async () => {
       const id = randomUUID();
       const tour = path.join(env.FORUM_UPLOAD_DIR, 'rundgang');

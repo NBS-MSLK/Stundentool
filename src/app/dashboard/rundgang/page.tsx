@@ -20,8 +20,22 @@ export default function Rundgang() {
       viewer.contentWindow?.location.replace('/3d/index.html' + quality + hash);
     };
     load();
+    // Dashboard links can unmount the iframe without triggering beforeunload.
+    const guard = (event: MouseEvent) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest('a');
+      if (!link || link.target === '_blank' || !viewer.contentDocument?.body?.hasAttribute('data-unsaved')) return;
+      if (!window.confirm('Du hast ungespeicherte Änderungen am Entwurf. Trotzdem verlassen?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener('click', guard, true);
     window.addEventListener('hashchange', load);
-    return () => window.removeEventListener('hashchange', load);
+    return () => {
+      document.removeEventListener('click', guard, true);
+      window.removeEventListener('hashchange', load);
+    };
   }, [quality]);
 
   function connectViewer() {
