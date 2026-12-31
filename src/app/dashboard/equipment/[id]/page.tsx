@@ -9,6 +9,7 @@ export default function EquipmentDetail({ params }: { params: Promise<{ id: stri
   const [newNote, setNewNote] = useState('');
   const [newMaterial, setNewMaterial] = useState({ name: '', quantity: 1, pricePerUnit: 0, buyLink: '' });
   const [suggestionId, setSuggestionId] = useState<string>('');
+  const [tour, setTour] = useState<string | null>(null);
   const [categories, setCategories] = useState<any[]>([]);
   const router = useRouter();
 
@@ -30,6 +31,7 @@ export default function EquipmentDetail({ params }: { params: Promise<{ id: stri
       const res = await fetch(`/api/equipment/suggestions/${suggestionId}`);
       const data = await res.json();
       if (data.suggestion) setSuggestion(data.suggestion);
+      setTour(data.tour ?? null);
       
       const catRes = await fetch('/api/equipment', { cache: 'no-store' });
       const catData = await catRes.json();
@@ -109,6 +111,7 @@ export default function EquipmentDetail({ params }: { params: Promise<{ id: stri
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <Link href={suggestion.status === 'PURCHASED' ? '/dashboard?tab=INVENTORY' : '/dashboard?tab=EQUIPMENT'} className="btn-primary" style={{ backgroundColor: 'var(--text-secondary)' }}>&larr; Zurück</Link>
+        {tour && <a className="btn-primary" href={tour}>In 3D anzeigen</a>}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ fontWeight: 'bold', color: 'var(--text-secondary)' }}>Kategorie:</span>
           {isAdmin ? (

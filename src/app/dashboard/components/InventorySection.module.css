@@ -43,7 +43,10 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: 1.25rem; }
 .card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-secondary); color: var(--text-primary); text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
 .card:hover { transform: translateY(-4px); border-color: var(--accent-primary); box-shadow: 0 12px 30px rgb(0 0 0 / 12%); }
-.card:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 4px; }
+.details { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
+.tour { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px; border-top: 1px solid var(--border-color); font-weight: 600; font-size: .9rem; color: var(--accent-text); text-decoration: none; }
+.tour:hover { background: var(--bg-hover); }
+.card a:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: -4px; }
 .image { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: #f4f5f3; overflow: hidden; }
 .image img { width: 100%; height: 100%; position: absolute; object-fit: contain; padding: 1rem; }
 .quantity { position: absolute; right: 0.85rem; bottom: 0.85rem; padding: 0.3rem 0.65rem; border-radius: 20px; background: #fff; color: #34443e; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); }

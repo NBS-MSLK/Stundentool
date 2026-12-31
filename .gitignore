@@ -72,3 +72,8 @@ Ausstattung/
 /.next-forum-*/
 /.next-security-*/
 /local-check-*/
+
+# Local 3D editor, plans, photos and backups. Only ship the reviewed web export.
+/3D MakerSpace/
+/.tmp/
+/output/

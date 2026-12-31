@@ -553,6 +553,71 @@ test('session and API access integration', { timeout: 300000 }, async t => {
       a = await login(alice, 'new-alice-test-only');
       assert.equal((await request('/api/tasks', { cookie: a })).status, 200);
     });
+    await t.test('Rundgang requires a session and follows the equipment ID across inventory changes', async () => {
+      const id = randomUUID();
+      const tour = path.join(env.FORUM_UPLOAD_DIR, 'rundgang');
+      fs.mkdirSync(path.join(tour, 'js'), { recursive: true });
+      fs.mkdirSync(path.join(tour, 'img'), { recursive: true });
+      fs.writeFileSync(path.join(tour, 'index.html'), '<main>Rundgang</main>');
+      fs.writeFileSync(path.join(tour, 'js', 'app.js'), 'export {};');
+      fs.writeFileSync(path.join(tour, 'img', 'logo.webp'), 'test');
+      fs.writeFileSync(path.join(tour, 'stil.css'), 'body {}');
+      fs.writeFileSync(path.join(tour, 'model.json'), JSON.stringify({
+        items: [{ id: 'testgeraet', equipmentId: id }], objects: [{ item: 'testgeraet' }],
+      }));
+      const redirect = await fetch(base + '/3d?q=2', { redirect: 'manual' });
+      assert.equal(redirect.status, 303);
+      assert.equal(redirect.headers.get('location'), '/?rundgang=1&q=2');
+      for (const url of ['/3d/space.json', '/3d/js/app.js', '/3d/img/logo.webp']) {
+        const denied = await request(url);
+        assert.equal(denied.status, 401);
+        assert.match(denied.headers.get('cache-control'), /no-store/);
+      }
+      for (const file of files(tour)) {
+        if (file.endsWith('model.json')) continue;
+        const url = file.endsWith('index.html') ? '/3d' : '/3d/' + path.relative(tour, file).replaceAll('\\', '/');
+        const result = await request(url, { cookie: a });
+        assert.equal(result.status, 200, url);
+        assert.match(result.headers.get('cache-control'), /private, no-store/);
+        if (url.endsWith('.js')) assert.match(result.headers.get('content-type'), /text\/javascript/);
+        if (url.endsWith('.webp')) assert.equal(result.headers.get('content-type'), 'image/webp');
+        assert.equal((await result.arrayBuffer()).byteLength, fs.statSync(file).size);
+      }
+      for (const url of ['/3d/model.json', '/3d/editor', '/3d/server.mjs', '/3d/data/space.json', '/3d/mitglieder/space.json']) {
+        assert.equal((await request(url, { cookie: a })).status, 404);
+      }
+      const category = await prisma.equipmentCategory.create({ data: { title: 'Rundgang' } });
+      await prisma.equipmentSuggestion.create({ data: { id, title: 'Testgerät', creatorId: alice.id, creatorName: alice.name,
+        categoryId: category.id, status: 'PURCHASED', quantity: 3 } });
+      const getScene = async () => {
+        const response = await request('/3d/space.json', { cookie: a });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get('cache-control'), /private, no-store/);
+        return response.json();
+      };
+      const inventory = await (await request('/api/inventory', { cookie: a })).json();
+      assert.equal(inventory.items.find(row => row.id === id).tour, '/3d#testgeraet');
+      const detail = await (await request('/api/equipment/suggestions/' + id, { cookie: a })).json();
+      assert.equal(detail.tour, '/3d#testgeraet');
+      const first = (await getScene()).items.find(item => item.equipmentId === id);
+      assert.equal(first.id, 'testgeraet');
+      assert.equal(first.qty, 3);
+      assert(!('note' in first));
+      const location = inventory.locations[0];
+      const number = +first.inv.slice(4) + 10000;
+      assert.equal((await request('/api/inventory', { method: 'PUT', cookie: root, body: {
+        id, inventoryNumber: number, locationId: location.id,
+      } })).status, 200);
+      const changed = (await getScene()).items.find(item => item.id === first.id);
+      assert.equal(changed.inv, 'INV-' + number);
+      assert.equal(changed.location, location.name);
+      await prisma.equipmentSuggestion.update({ where: { id }, data: { status: 'REJECTED' } });
+      const after = await getScene();
+      assert(!after.items.some(item => item.id === first.id));
+      assert(!after.objects.some(object => object.item === first.id));
+      await request('/api/auth', { method: 'DELETE', cookie: a });
+      assert.equal((await request('/3d/space.json', { cookie: a })).status, 401);
+    });
     await t.test('repeated failed logins are throttled', async () => {
       for (let i = 0; i < 20; i++) {
         assert.equal((await request('/api/auth', { method: 'POST', body: { name: 'Missing account', password: 'wrong' } })).status, 401);

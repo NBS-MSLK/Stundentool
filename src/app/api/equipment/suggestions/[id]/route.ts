@@ -1,6 +1,7 @@
 import { secureRoute } from '@/lib/api-access';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { tourLinks } from '@/lib/space';
 
 async function handleGET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,7 +17,8 @@ async function handleGET(request: Request, { params }: { params: Promise<{ id: s
         priorityVotes: true
       }
     });
-    return NextResponse.json({ suggestion });
+    const tour = suggestion?.status === 'PURCHASED' ? (await tourLinks()).get(id) ?? null : null;
+    return NextResponse.json({ suggestion, tour });
   } catch (error) {
     return NextResponse.json({ error: 'Error fetching suggestion' }, { status: 500 });
   }

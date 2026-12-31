@@ -5,7 +5,7 @@ import Link from 'next/link';
 import styles from './InventorySection.module.css';
 import PurchaseForm from './PurchaseForm';
 
-type Item = { id: string; title: string; imageUrl: string | null; description: string | null; quantity: number; inventoryNumber: number; categoryId: number | null; locationId: number | null };
+type Item = { id: string; title: string; imageUrl: string | null; description: string | null; quantity: number; inventoryNumber: number; categoryId: number | null; locationId: number | null; tour: string | null };
 type Category = { id: number; name: string };
 const numberLabel = (number: number) => `INV-${String(number).padStart(4, '0')}`;
 
@@ -106,7 +106,8 @@ export default function InventorySection({ canManage = false }: { canManage?: bo
         <p className={styles.resultCount} role="status">{visibleItems.length} von {items.length} Inventarpositionen</p>
         {!visibleItems.length && <div className={styles.empty}><h3>Keine passenden Geräte gefunden</h3><p>Versuche einen anderen Suchbegriff oder zeige alle Bereiche.</p><button className={styles.button} onClick={() => { setSearch(''); setFilter('all'); }}>Filter zurücksetzen</button></div>}
         <div className={styles.grid}>
-          {visibleItems.map(item => <Link key={item.id} href={`/dashboard/equipment/${item.id}`} className={styles.card}>
+          {visibleItems.map(item => <article key={item.id} className={styles.card}>
+            <Link href={`/dashboard/equipment/${item.id}`} className={styles.details}>
             <div className={styles.image}>
               {item.imageUrl && failedImages[item.id] !== item.imageUrl ?
                 // Existing equipment images can be hosted on arbitrary external domains.
@@ -121,7 +122,12 @@ export default function InventorySection({ canManage = false }: { canManage?: bo
               {item.description && <p className={styles.description}>{item.description}</p>}
               <div className={styles.cardFooter}><span>{locations.find(location => location.id === item.locationId)?.name || 'Standort noch offen'}<small>{numberLabel(item.inventoryNumber)}</small></span><span className={styles.more}>Details <span aria-hidden="true">↗</span></span></div>
             </div>
-          </Link>)}
+            </Link>
+            {item.tour && <a href={item.tour} className={styles.tour} aria-label={`In 3D anzeigen – ${item.title}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>
+              In 3D anzeigen
+            </a>}
+          </article>)}
         </div>
       </>}
       {showManagement && groups.map(group => {

@@ -10,6 +10,7 @@
     "db:session": "node scripts/prepare-session-table.mjs",
     "test:security": "node --test tests/password.test.mjs tests/security.test.mjs",
     "db:inventory": "node scripts/prepare-inventory.mjs",
+    "space:import": "node scripts/import-space.mjs",
     "db:forum": "node scripts/prepare-forum.mjs",
     "db:documents": "node scripts/prepare-documents.mjs",
     "test:forum": "node --test tests/forum.test.cjs",

@@ -1,19 +1,21 @@
 import { NextResponse } from 'next/server';
 import { AccessError, secureRoute } from '@/lib/api-access';
 import prisma from '@/lib/prisma';
+import { tourLinks } from '@/lib/space';
 
 async function handleGET() {
   const categories = await prisma.$queryRaw<{ id: number; name: string }[]>`SELECT id, name FROM InventoryCategory`;
   categories.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
   const locations = await prisma.$queryRaw<{ id: number; name: string }[]>`SELECT id, name FROM InventoryLocation`;
   locations.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
-  const items = await prisma.$queryRaw`
+  const items = await prisma.$queryRaw<{ id: string }[]>`
     SELECT s.id, s.title, s.imageUrl, s.description, s.quantity, n.number AS inventoryNumber, a.categoryId, p.locationId
     FROM EquipmentSuggestion s JOIN InventoryNumber n ON n.suggestionId = s.id
     LEFT JOIN InventoryAssignment a ON a.suggestionId = s.id
     LEFT JOIN InventoryPlacement p ON p.suggestionId = s.id
     WHERE s.status = 'PURCHASED' ORDER BY n.number`;
-  return NextResponse.json({ categories, locations, items });
+  const links = await tourLinks();
+  return NextResponse.json({ categories, locations, items: items.map(item => ({ ...item, tour: links.get(item.id) ?? null })) });
 }
 
 async function handlePOST(request: Request) {

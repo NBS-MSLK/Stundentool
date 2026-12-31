@@ -3,6 +3,16 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
+function returnToTour() {
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('rundgang') !== '1') return false;
+  const q = query.get('q');
+  const quality = q && /^[123]$/.test(q) ? '?q=' + q : '';
+  const hash = /^#[a-z0-9-]+$/.test(window.location.hash) ? window.location.hash : '';
+  window.location.replace('/3d' + quality + hash);
+  return true;
+}
+
 export default function Login() {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +25,7 @@ export default function Login() {
       if (response.ok) {
         const { user } = await response.json();
         localStorage.setItem('user', JSON.stringify(user));
-        router.replace('/dashboard');
+        if (!returnToTour()) router.replace('/dashboard');
       } else if (response.status === 401) {
         localStorage.removeItem('user');
       }
@@ -37,7 +47,7 @@ export default function Login() {
       const data = await res.json();
       if (res.ok && data.user) {
         localStorage.setItem('user', JSON.stringify(data.user));
-        router.push('/dashboard');
+        if (!returnToTour()) router.push('/dashboard');
       } else {
         setErrorText(data.error || 'Fehler beim Anmelden.');
       }
